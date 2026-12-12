@@ -1131,6 +1131,7 @@ function route() {
   setTabs(tab);
   if (tab === 'tools' && id) return renderTool(app, id);
   if (tab === 'tools') return renderTools(app);
+  if (tab === 'project' && id) return renderProject(app, id);
   if (tab === 'projects') return renderProjects(app);
   if (tab === 'auto' && id) return renderAuto(app, id);
   if (tab === 'auto') return renderAutoList(app);
@@ -1187,7 +1188,7 @@ function renderDash(app, projectsOnly) {
   items.forEach((it, idx) => {
     const card = h('div', 'proj');
     const top = h('div', 'top');
-    top.appendChild(h('b', '', it.n));
+    const nm = h('a', '', it.n); nm.href = '#/project/' + slug(it.n); nm.style.color = 'var(--text)'; nm.style.fontWeight = '600'; top.appendChild(nm);
     const s = sel(['Live', 'Pending', 'Broken', 'Paused']);
     s.value = it.s; s.style.width = '110px'; s.style.flex = '0 0 110px'; s.style.fontSize = '12px'; s.style.padding = '6px 8px';
     s.onchange = () => { const a = store('dash', DASH); a[idx].s = s.value; save('dash', a); route(); };
@@ -1222,6 +1223,43 @@ const PLANNED = [
   { n: 'Mixed content', why: 'cross-origin page fetch block hai - server chahiye' },
   { n: 'Backup age check', why: 'agle batch me (folder picker)' }
 ];
+
+
+const PROJECT_WORK = {
+  'Husaini Library': { live: ['pdf-preflight', 'category-suggest', 'post-draft', 'curriculum-gaps', 'section-zero', 'weekly-report', 'dupes'], pending: ['Search gap list - search log chahiye', 'Unfinished readers - reader data chahiye'] },
+  'Husaini Library (Vercel copy)': { live: ['weekly-report'], pending: ['Deploy limit ka status - Vercel API chahiye'] },
+  'Ahkam Seekho': { live: ['video', 'topic-repeat', 'hook-verdict', 'planner', 'post-draft'], pending: ['Ratio check - video metadata chahiye', 'Three-platform status - Instagram API nahi'] },
+  'Islam Ki Tareekh': { live: ['scene-timing', 'hook-verdict'], pending: ['Source ledger - episode data chahiye', 'Source gap'] },
+  'Street Empire': { live: ['report', 'regression-compare'], pending: ['Changelog - commits chahiye'] },
+  'Padhai Class 10': { live: ['notes', 'exam', 'weak-topics', 'paper-time-plan'], pending: ['Formula extract', 'Backup age check'] },
+  'Zama Designs': { live: ['msgs'], pending: ['Quote/invoice - naya tool banana hai'] },
+  'Jarvis': { live: [], pending: ['Paused hai - kuch nahi chal raha'] },
+  'Zama Share': { live: [], pending: ['Pehle iska kaam tay karna hai'] },
+  'Zama Studio': { live: [], pending: ['Project ke andar ke kaam abhi Zama OS me nahi'] },
+  'Zama Work Hub': { live: ['brief', 'dash'], pending: [] },
+  'The Royal Cafe': { live: [], pending: [] },
+  'Bio site': { live: ['watcher'], pending: [] },
+  '@themoralstory_ai': { live: [], pending: ['Paused hai - kuch nahi chal raha'] }
+};
+function toolName(id) { const t = TOOLS.find(x => x.id === id) || AUTOS.find(a => a.id === id); return t ? t.name : id; }
+function renderProject(app, key) {
+  const items = store('dash', DASH);
+  const p = items.find(x => slug(x.n) === key);
+  if (!p) { location.hash = '#/projects'; return; }
+  const back = h('a', 'back', '\u2190 Projects'); back.href = '#/projects'; app.appendChild(back);
+  app.appendChild(h('h2', '', p.n));
+  const tags = h('div'); tags.appendChild(h('span', 'pill ' + (p.s === 'Live' ? 'ok' : p.s === 'Broken' ? 'bad' : 'warn'), p.s)); app.appendChild(tags);
+  if (p.note) app.appendChild(h('p', 'sub', p.note));
+  if (p.u) { const a = h('a', 'btn ghost sm', 'Site kholo'); a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; app.appendChild(a); }
+  const w = PROJECT_WORK[p.n] || { live: [], pending: [] };
+  app.appendChild(h('h3', '', 'Zama OS me chalne wale kaam \u00b7 ' + w.live.length));
+  if (!w.live.length) app.appendChild(h('div', 'empty', 'Is project ka koi kaam Zama OS me nahi chal raha.'));
+  w.live.forEach(id => { const c = h('a', 'card'); c.href = '#/tools/' + id; c.appendChild(h('b', '', toolName(id))); c.appendChild(h('span', '', 'Yahin chalta hai - dabao aur chalao')); app.appendChild(c); });
+  app.appendChild(h('h3', '', 'Pending integration \u00b7 ' + w.pending.length));
+  if (!w.pending.length) app.appendChild(h('p', 'muted', 'Kuch pending nahi.'));
+  w.pending.forEach(t => app.appendChild(h('div', 'muted', '\u2022 ' + t)));
+  if (!p.u) app.appendChild(h('p', 'muted', 'Is project ka public link mere paas verify nahi hai, isliye link nahi diya.'));
+}
 
 function renderProjects(app) {
   app.appendChild(h('h1', '', 'Projects'));
