@@ -1,8 +1,15 @@
-/* Zama OS - batch loader: naye auto files yahan jodo (index.html chhota rakhne ke liye) */
+/* Zama OS - batch loader: naye auto files yahan jodo (index.html chhota rakhne ke liye).
+   Har file sirf ek baar load hoti hai - pehle se tag ho to dobara nahi. */
 (function () {
-  var files = ['auto58.js', 'auto59.js'];
+  var files = ['auto59.js'];
   var tags = '';
-  for (var i = 0; i < files.length; i++) tags += '<script src="' + files[i] + '"><\/script>';
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    if (document.querySelector('script[src="' + f + '"]')) continue;
+    if (document.querySelector('script[src$="/' + f + '"]')) continue;
+    tags += '<script src="' + f + '"><\/script>';
+  }
+  if (!tags) return;
   if (document.readyState === 'loading') document.write(tags);
   else {
     var s = document.createElement('script');
