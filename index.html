@@ -800,6 +800,97 @@ reg('brief', 'Daily brief', 'Managing work', 'system', 'Aaj ka poora kaam ek jag
 
 </script>
 <script>
+/* Zama OS - batch automations (each one runs a whole job, no keys) */
+const AUTOS = [];
+function auto(id, name, desc, run) { AUTOS.push({ id, name, desc, run }); }
+function lines(v) { return String(v).split('\n').map(s => s.trim()).filter(Boolean); }
+function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff\u0900-\u097f]+/g, ' ').trim(); }
+
+auto('names', 'Book file names', 'Titles ki list do - har book ka saaf file name ban jayega (category--title--author.pdf).', v => {
+  return lines(v).map(l => {
+    const p = l.split('|').map(x => x.trim());
+    const cat = p[2] || 'darsi', t = p[0] || '', a = p[1] || '';
+    return slug(cat) + '--' + slug(t) + (a ? '--' + slug(a) : '') + '.pdf';
+  }).join('\n');
+});
+auto('dupes', 'Duplicate book finder', 'Library ki titles paste karo - milti julti (duplicate) kitabein pakad kar dikha dega.', v => {
+  const items = lines(v); const out = []; const seen = [];
+  items.forEach((t, i) => {
+    const nt = norm(t); if (!nt) return;
+    let hit = null;
+    for (const s of seen) { const a = new Set(nt.split(' ')), b = new Set(s.nt.split(' ')); let common = 0; a.forEach(w => { if (b.has(w)) common++; }); const sim = common / Math.max(a.size, b.size); if (sim >= 0.8) { hit = s; break; } }
+    if (hit) out.push('SAME: "' + t + '"  ~  "' + hit.t + '"'); else seen.push({ t, nt });
+  });
+  return out.length ? out.join('\n') + '\n\n' + out.length + ' jodi mili - ek rakho, doosri hatao.' : 'Koi duplicate nahi mila (' + items.length + ' titles check kiye).';
+});
+auto('captions', 'Caption batch', 'Ek line me ek topic - har topic ka Instagram caption + hashtags ek saath.', v => {
+  return lines(v).map((t, i) => '### ' + (i + 1) + '. ' + t + '\n' + captionSet(t, 'Ahkam Seekho').caption).join('\n\n');
+});
+auto('descs', 'Book descriptions', 'Title|Author|Category|Pages - har book ka site description aur keywords ban jayenge.', v => {
+  return lines(v).map(l => {
+    const p = l.split('|').map(x => x.trim());
+    const t = p[0] || '', a = p[1] || '', c = p[2] || 'Darsi', pg = p[3] || '';
+    return t + (a ? ' \u2014 ' + a : '') + '\n' + c + ' section me' + (pg ? ', ' + pg + ' pages' : '') + '. Husaini Library per muft padhein aur download karein.\nKeywords: ' + [c.toLowerCase(), 'shia', 'islamic book'].concat(keywords(t + ' ' + a, 3)).join(', ');
+  }).join('\n\n');
+});
+auto('titles', 'Title checker', 'Apne purane titles paste karo - score aur kamzoriyan, ek-ek line me.', v => {
+  return lines(v).map(t => { const s = titleScore(t); return s.score + '/100  ' + t + '\n    ' + s.notes.slice(0, 2).join(' | '); }).join('\n');
+});
+auto('csv', 'CSV cleaner', 'CSV paste karo - extra space hat jayenge, duplicate lines hat jayengi, saaf CSV milega.', v => {
+  const rows = lines(v).map(r => r.split(',').map(c => c.trim().replace(/^"|"$/g, '')));
+  const seen = new Set(); const out = [];
+  rows.forEach(r => { const k = r.join('|').toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push(r.map(c => /[",]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(',')); });
+  return out.join('\n') + '\n\n' + (rows.length - out.length) + ' duplicate line hatayi, ' + out.length + ' lines bachi.';
+});
+auto('links', 'Link checker', 'Links paste karo - check karega kaunsi link khul rahi hai aur kaunsi mar gayi.', async v => {
+  const urls = lines(v); const out = [];
+  for (const u of urls) {
+    let ok = false;
+    try { const c = new AbortController(); const to = setTimeout(() => c.abort(), 9000); await fetch(u, { mode: 'no-cors', cache: 'no-store', signal: c.signal }); clearTimeout(to); ok = true; } catch (e) { ok = false; }
+    out.push((ok ? 'OK    ' : 'DEAD  ') + u);
+  }
+  return out.join('\n') + '\n\n' + out.filter(l => l.startsWith('DEAD')).length + ' link theek nahi chali.';
+});
+auto('digest', 'Daily digest', 'Aaj ka poora hisaab ek message me - upload, padhai, library, sites, aur kya badla.', v => {
+  const b = briefItems(); const l = store('log', []).slice(0, 5);
+  return 'ZAMA OS - ' + today() + '\n\n' +
+    (b.length ? b.map(x => (x.ok ? '\u2713 ' : '\u2022 ') + x.k + ': ' + x.v).join('\n') : 'Koi plan set nahi hai.') +
+    '\n\nAaj ke changes:\n' + (l.length ? l.map(e => '- ' + e.x).join('\n') : '- kuch nahi');
+});
+
+function renderAuto(app, id) {
+  const a = AUTOS.find(x => x.id === id);
+  if (!a) { location.hash = '#/automate'; return; }
+  const back = h('a', 'back', '\u2190 Automations'); back.href = '#/automate'; app.appendChild(back);
+  app.appendChild(h('span', 'pill', 'automation'));
+  app.appendChild(h('h2', '', a.name));
+  app.appendChild(h('p', 'sub', a.desc));
+  const input = ta('Yahan list paste karo (ek line me ek)', 7);
+  app.appendChild(field('Input', input));
+  const go = h('button', 'btn', 'Chalao'); go.type = 'button'; app.appendChild(go);
+  const out = h('div', 'out'); app.appendChild(out);
+  go.onclick = async () => {
+    out.innerHTML = '';
+    if (!input.value.trim()) { input.focus(); return; }
+    go.disabled = true; go.textContent = 'Chal raha hai...';
+    let res = '';
+    try { res = await a.run(input.value); } catch (e) { res = 'Error: ' + e.message; }
+    go.disabled = false; go.textContent = 'Chalao';
+    out.appendChild(box('Result', res));
+    addLog('Automation chali: ' + a.name);
+  };
+}
+function renderAutoList(app) {
+  app.appendChild(h('h1', '', 'Automations'));
+  app.appendChild(h('p', 'sub', 'Jo kaam baar baar karna padta hai - ek baar me poora ho jata hai.'));
+  app.appendChild(h('h3', '', 'Batch automations \u00b7 ' + AUTOS.length));
+  const grid = h('div', 'grid two');
+  AUTOS.forEach(a => { const c = h('a', 'card'); c.href = '#/auto/' + a.id; c.appendChild(h('b', '', a.name)); c.appendChild(h('span', '', a.desc)); c.appendChild(h('i', 'pill', 'automation')); grid.appendChild(c); });
+  app.appendChild(grid);
+}
+
+</script>
+<script>
 /* Zama OS - shell, dashboard, sections */
 function seedLog() {
   save('tools', TOOLS.length);
@@ -819,6 +910,8 @@ function route() {
   setTabs(tab);
   if (tab === 'tools' && id) return renderTool(app, id);
   if (tab === 'tools') return renderTools(app);
+  if (tab === 'auto' && id) return renderAuto(app, id);
+  if (tab === 'auto') return renderAutoList(app);
   if (tab === 'automate') return renderAutomate(app);
   if (tab === 'sites') return renderSites(app);
   if (tab === 'log') return renderLog(app);
@@ -908,6 +1001,11 @@ function renderAutomate(app) {
     const go = h('a', 'btn ghost sm', 'Kholo'); go.href = '#/tools/' + c.id; go.style.marginTop = '8px'; card.appendChild(go);
     app.appendChild(card);
   });
+  app.appendChild(h('h3', '', 'Batch automations \u00b7 ' + AUTOS.length));
+  app.appendChild(h('p', 'muted', 'Ek baar me poora kaam: list paste karo, saaf result mil jata hai.'));
+  const grid = h('div', 'grid two');
+  AUTOS.forEach(a => { const c = h('a', 'card'); c.href = '#/auto/' + a.id; c.appendChild(h('b', '', a.name)); c.appendChild(h('span', '', a.desc)); c.appendChild(h('i', 'pill', 'automation')); grid.appendChild(c); });
+  app.appendChild(grid);
   app.appendChild(h('h3', '', 'Apne aap kya hota hai'));
   app.appendChild(h('div', 'box')).appendChild(h('pre', '', '1. Dashboard kholte hi aaj ka brief banta hai\n2. Sites kholte hi saari sites check hoti hain\n3. Har save log me likha jata hai\n4. Upload planner due uploads khud gin kar batata hai'));
 }
