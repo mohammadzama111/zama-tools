@@ -1220,6 +1220,72 @@ function renderTools(app) {
     app.appendChild(grid);
   });
 }
+
+const ROUTES = [
+  { id: 'book', words: ['kitab', 'book', 'cover', 'details', 'library me daalna', 'metadata'], label: 'Book kit' },
+  { id: 'pdf-preflight', words: ['pdf', 'file check', 'kharab file', '0 kb', 'preflight'], label: 'PDF preflight' },
+  { id: 'category-suggest', words: ['category', 'section', 'kis section', 'darsi', 'ahkam'], label: 'Category suggest' },
+  { id: 'dupes', words: ['duplicate', 'do baar', 'same kitab', 'repeat book'], label: 'Duplicate book finder' },
+  { id: 'video', words: ['video', 'title', 'thumbnail', 'caption', 'shorts', 'reel'], label: 'Video kit' },
+  { id: 'captions', words: ['caption batch', 'hashtag', 'caption'], label: 'Caption batch' },
+  { id: 'hook-verdict', words: ['hook', 'shuruaat', 'pehle 3 second'], label: 'Hook verdict' },
+  { id: 'topic-repeat', words: ['topic repeat', 'wahi topic', 'purana topic'], label: 'Topic repeat check' },
+  { id: 'notes', words: ['notes', 'chapter', 'padhai', 'revision', 'sawal'], label: 'Chapter se notes' },
+  { id: 'exam', words: ['exam', 'plan', 'timetable', 'padhna'], label: 'Exam plan' },
+  { id: 'report', words: ['game', 'test', 'report', 'bug'], label: 'Game test report' },
+  { id: 'regression-compare', words: ['regression', 'purane build', 'compare test'], label: 'Regression compare' },
+  { id: 'msgs', words: ['message', 'whatsapp', 'reply', 'sms'], label: 'Message library' },
+  { id: 'brief', words: ['aaj', 'brief', 'kya karna', 'today', 'kaam'], label: 'Daily brief' },
+  { id: 'planner', words: ['upload', 'schedule', 'slot', 'kab daalna'], label: 'Upload planner' },
+  { id: 'queue', words: ['queue', 'target', '50 books', '100 books'], label: 'Library queue' },
+  { id: 'watcher', words: ['site', 'down', 'uptime', 'khuli hai'], label: 'Site watcher' },
+  { id: 'secret-scan', words: ['secret', 'key leak', 'password', 'token'], label: 'Secret scan' },
+  { id: 'changelog', words: ['changelog', 'commit', 'update list'], label: 'Build changelog' }
+];
+function brainPick(q) {
+  const t = String(q || '').toLowerCase().trim();
+  if (!t) return [];
+  return ROUTES.map(r => { let s = 0; r.words.forEach(w => { if (t.includes(w)) s += w.length; }); return { r, s }; })
+    .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map(x => x.r);
+}
+function renderBrain(app) {
+  const wrap = h('div', 'box');
+  wrap.appendChild(h('b', '', 'Brain - kya karna hai?'));
+  const q = inp('Jaise: kitab ka cover banao, ya video ka caption, ya aaj ka kaam');
+  wrap.appendChild(q);
+  const out = h('div'); out.style.marginTop = '10px';
+  wrap.appendChild(out);
+  const go = h('button', 'btn sm', 'Batao kaunsa tool chalega'); go.type = 'button';
+  const chips = h('div');
+  ['kitab ready karo', 'video ka caption', 'pdf check karo', 'aaj ka kaam', 'test report', 'duplicate dhundo'].forEach(c => {
+    const b = h('button', 'btn ghost sm', c); b.type = 'button';
+    b.onclick = () => { q.value = c; go.click(); };
+    chips.appendChild(b);
+  });
+  function run() {
+    out.innerHTML = '';
+    const picks = brainPick(q.value);
+    if (!picks.length) {
+      out.appendChild(h('div', 'muted', 'Samajh nahi aaya. Neeche se ek chuno, ya seedha Tools kholo.'));
+      picks.push(ROUTES.find(r => r.id === 'brief'));
+    }
+    const main = picks[0];
+    const card = h('a', 'card'); card.href = '#/tools/' + main.id;
+    card.appendChild(h('b', '', 'Ye chalaunga: ' + main.label));
+    card.appendChild(h('span', '', 'Dabao to khul jayega. Kuch apne aap nahi chalta.'));
+    out.appendChild(card);
+    if (picks.length > 1) {
+      out.appendChild(h('div', 'muted', 'Agar galat ho to:'));
+      picks.slice(1).forEach(p => { const a = h('a', 'pill', p.label); a.href = '#/tools/' + p.id; out.appendChild(a); });
+    }
+    addLog('Brain: "' + q.value.slice(0, 40) + '" -> ' + main.label);
+  }
+  go.onclick = run;
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  wrap.appendChild(chips); wrap.appendChild(go);
+  app.appendChild(wrap);
+}
+
 function renderDash(app, projectsOnly) {
   seedLog();
   const items = store('dash', DASH);
