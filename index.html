@@ -1131,6 +1131,7 @@ function route() {
   setTabs(tab);
   if (tab === 'tools' && id) return renderTool(app, id);
   if (tab === 'tools') return renderTools(app);
+  if (tab === 'projects') return renderProjects(app);
   if (tab === 'auto' && id) return renderAuto(app, id);
   if (tab === 'auto') return renderAutoList(app);
   if (tab === 'automate') return renderAutomate(app);
@@ -1157,7 +1158,7 @@ function renderTools(app) {
     app.appendChild(grid);
   });
 }
-function renderDash(app) {
+function renderDash(app, projectsOnly) {
   seedLog();
   const items = store('dash', DASH);
   const live = items.filter(i => i.s === 'Live').length;
@@ -1165,15 +1166,15 @@ function renderDash(app) {
   const broken = items.filter(i => i.s === 'Broken').length;
   const brief = briefItems();
   const todo = brief.filter(b => !b.ok).length;
-  app.appendChild(h('h1', '', 'Dashboard'));
+  if (!projectsOnly) app.appendChild(h('h1', '', 'Dashboard'));
   app.appendChild(h('p', 'sub', 'Aapka poora system - projects, tools, automation aur sites ek jagah.'));
   const st = h('div', 'stat');
-  [['Projects', items.length], ['Live', live], ['Tools', TOOLS.length], ['Aaj baaki', todo]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
+  if (!projectsOnly) [['Projects', items.length], ['Live', live], ['Tools', TOOLS.length], ['Aaj baaki', todo]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
   app.appendChild(st);
-  app.appendChild(h('h3', '', 'Aaj ka kaam'));
-  if (!brief.length) {
+  if (!projectsOnly) app.appendChild(h('h3', '', 'Aaj ka kaam'));
+  if (!projectsOnly && !brief.length) {
     app.appendChild(h('div', 'empty', 'Brief khali hai. Upload planner, Exam plan ya Library queue me apna kaam daalo - phir dashboard roz batayega kya karna hai.'));
-  } else {
+  } else if (!projectsOnly) {
     brief.forEach(b => {
       const c = h('a', 'proj'); c.href = b.go;
       const top = h('div', 'top'); top.appendChild(h('b', '', b.k));
@@ -1182,6 +1183,7 @@ function renderDash(app) {
     });
   }
   app.appendChild(h('h3', '', 'Projects \u00b7 ' + items.length));
+  if (!projectsOnly) { const pl = h('a', 'btn ghost sm', 'Poora projects view'); pl.href = '#/projects'; pl.style.marginBottom = '10px'; app.appendChild(pl); }
   items.forEach((it, idx) => {
     const card = h('div', 'proj');
     const top = h('div', 'top');
@@ -1204,6 +1206,29 @@ function renderDash(app) {
   if (broken) app.appendChild(h('p', 'muted', broken + ' project broken hai - status badal kar Live karo jab theek ho jaye.'));
   save('summary', { live: live, pending: pending, broken: broken, tools: TOOLS.length, todo: todo, projects: items.length, plans: !!(store('plan', null) || store('examPlan', null) || store('queue', null)), at: Date.now() });
 }
+
+const PLANNED = [
+  { n: 'Roman spelling line', why: 'Urdu se Roman transliteration engine chahiye' },
+  { n: 'Search gap list', why: 'library ke search log ka access chahiye' },
+  { n: 'Unfinished readers', why: 'reader-progress data backend se chahiye' },
+  { n: 'Ratio check after upload', why: 'uploaded video ka metadata chahiye' },
+  { n: 'Three-platform status', why: 'Instagram ka free API nahi - manual tick chahiye' },
+  { n: 'Source gap', why: 'agle batch me' },
+  { n: 'Source ledger', why: 'episode data ka record chahiye' },
+  { n: 'Build changelog', why: 'agle batch me' },
+  { n: 'Formula extract', why: 'agle batch me' },
+  { n: 'Redirect chain', why: 'browser cross-origin redirects nahi padh sakta - server chahiye' },
+  { n: 'OG preview check', why: 'cross-origin page fetch block hai - server chahiye' },
+  { n: 'Mixed content', why: 'cross-origin page fetch block hai - server chahiye' },
+  { n: 'Backup age check', why: 'agle batch me (folder picker)' }
+];
+
+function renderProjects(app) {
+  app.appendChild(h('h1', '', 'Projects'));
+  app.appendChild(h('p', 'sub', 'Har project, uska status aur link. Status badalne se kuch chalta ya rukta nahi.'));
+  const back = h('a', 'back', '\u2190 Dashboard'); back.href = '#/'; app.appendChild(back);
+  renderDash(app, true);
+}
 function renderAutomate(app) {
   app.appendChild(h('h1', '', 'Automations'));
   app.appendChild(h('p', 'sub', 'Jo kaam khud chalte hain, ya jo aapke liye khud hisaab rakhte hain.'));
@@ -1222,11 +1247,24 @@ function renderAutomate(app) {
     const go = h('a', 'btn ghost sm', 'Kholo'); go.href = '#/tools/' + c.id; go.style.marginTop = '8px'; card.appendChild(go);
     app.appendChild(card);
   });
-  app.appendChild(h('h3', '', 'Batch automations \u00b7 ' + AUTOS.length));
+  const st = h('div', 'stat');
+  [['Live automations', AUTOS.length], ['Planned', PLANNED.length + 940], ['Tools', TOOLS.length]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
+  app.appendChild(st);
+  app.appendChild(h('h3', '', 'Batch automations (live) \u00b7 ' + AUTOS.length));
   app.appendChild(h('p', 'muted', 'Ek baar me poora kaam: list paste karo, saaf result mil jata hai.'));
   const grid = h('div', 'grid two');
   AUTOS.forEach(a => { const c = h('a', 'card'); c.href = '#/auto/' + a.id; c.appendChild(h('b', '', a.name)); c.appendChild(h('span', '', a.desc)); c.appendChild(h('i', 'pill', 'automation')); grid.appendChild(c); });
   app.appendChild(grid);
+  app.appendChild(h('h3', '', 'Planned \u00b7 ' + PLANNED.length + ' (installment 1 se) + 940 catalogue'));
+  app.appendChild(h('p', 'muted', 'Ye abhi bane nahi hain. Har ek ke saamne wajah likhi hai.'));
+  PLANNED.forEach(p => {
+    const row = h('div', 'tick');
+    row.appendChild(h('span', '', p.n)).style.flex = '1';
+    row.appendChild(h('span', 'pill', 'planned'));
+    const why = h('div', 'muted', p.why); why.style.flex = '0 0 100%'; why.style.fontSize = '12px';
+    const wrap = h('div'); wrap.appendChild(row); wrap.appendChild(why);
+    app.appendChild(wrap);
+  });
   app.appendChild(h('h3', '', 'Apne aap kya hota hai'));
   app.appendChild(h('div', 'box')).appendChild(h('pre', '', '1. Dashboard kholte hi aaj ka brief banta hai\n2. Sites kholte hi saari sites check hoti hain\n3. Har save log me likha jata hai\n4. Upload planner due uploads khud gin kar batata hai'));
 }
