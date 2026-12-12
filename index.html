@@ -1173,6 +1173,59 @@ AUTOS[AUTOS.length-1].file = true; // backup-age uses a plain file picker
 
 </script>
 <script>
+/* Zama OS - AI-shaped features that work today with rules, ready for a model later */
+auto('explain-report', 'Test report samjhao', 'Test report paste karo - aasan bhasha me: kya fail hua, kitna serious, pehle kya theek karo.', v => {
+  const t = String(v);
+  const fails = [];
+  t.split('\n').forEach(l => {
+    const m = l.match(/^\s*[-*]?\s*([^:]{2,40}):\s*FAIL/i);
+    if (m) fails.push(m[1].trim());
+  });
+  const high = (t.match(/\[High\]/gi) || []).length;
+  const medium = (t.match(/\[Medium\]/gi) || []).length;
+  const passes = (t.match(/:\s*pass/gi) || []).length;
+  const L = [];
+  L.push('Aasan bhasha me:');
+  L.push(fails.length ? 'Ye cheezein kharab hain: ' + fails.join(', ') + '.' : 'Koi cheez FAIL nahi hui.');
+  if (passes) L.push('Ye theek chali: ' + passes + ' cheezein pass hui.');
+  L.push('');
+  L.push('Kitna serious: ' + (high ? 'zyada' : medium ? 'thoda' : fails.length ? 'kam' : 'koi problem nahi') +
+    (high ? ' - ' + high + ' high bug' : '') + (medium ? ', ' + medium + ' medium bug' : '') + '.');
+  L.push('');
+  L.push('Pehle kya karo:');
+  if (high) L.push('1. High bug theek karo (yahi sabse pehle).');
+  if (fails.length) L.push((high ? '2' : '1') + '. ' + fails[0] + ' dobara test karo.');
+  if (!fails.length && !high) L.push('1. Agla feature banao, ya agla build test karo.');
+  L.push('');
+  L.push('Yaad rakho: ye raay rule se bani hai (report ke shabd padh kar), AI model se nahi. Model jodne par yahi jawab zyada samajh ke saath aayega.');
+  return L.join('\n');
+});
+auto('site-plan', 'App ya site ka plan', 'Kya banana hai batao - kaunse page, kaunse section, kaunsi files aur pehle hafte ka kaam.', v => {
+  const idea = String(v).trim();
+  const t = idea.toLowerCase();
+  const isApp = /app|android|apk|mobile/.test(t);
+  const isShop = /shop|store|sell|dukan|order|cart/.test(t);
+  const isBlog = /blog|story|kahani|article|post/.test(t);
+  const pages = isApp ? ['Home', 'Kaam ka screen', 'Settings', 'About'] : ['Home', ...(isShop ? ['Shop', 'Item page', 'Cart', 'Order done'] : []), ...(isBlog ? ['Posts', 'Post page'] : []), 'About', 'Contact'];
+  const files = isApp ? ['main.dart / index.js', 'screens/', 'theme.css', 'data.js', 'README.md'] : ['index.html', 'style.css', 'app.js', 'data.json', 'README.md'];
+  const week = [
+    'Din 1: kaagaz par 3 screen banao - kaun kya dekhega',
+    'Din 2: rang (5 colour) aur font tay karo',
+    'Din 3: pehla page banao, mobile size me dekho',
+    'Din 4: form ya list jo asli kaam kare',
+    'Din 5: data save karo (browser me ya file me)',
+    'Din 6: phone par kholo, jo toota wo theek karo',
+    'Din 7: deploy karo aur link kisi ko bhejo'
+  ];
+  return 'Idea: ' + (idea || '(khali)') + '\n\n' +
+    'Pages (' + pages.length + '):\n' + pages.map((p, i) => (i + 1) + '. ' + p).join('\n') + '\n\n' +
+    'Files:\n' + files.map(f => '- ' + f).join('\n') + '\n\n' +
+    'Pehla hafta:\n' + week.join('\n') + '\n\n' +
+    'Isse aage: Zama OS ke "App aur website banane me madad" wale tools (colour palette, meta tags, deploy checklist) ek ek karke chalao.';
+});
+
+</script>
+<script>
 /* Zama OS - shell, dashboard, sections */
 function seedLog() {
   save('tools', TOOLS.length);
@@ -1579,4 +1632,4 @@ window.addEventListener('hashchange', route);
 
 </script>
 </body>
-          </html>
+</html>
