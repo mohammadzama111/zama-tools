@@ -1248,6 +1248,38 @@ function brainPick(q) {
   return ROUTES.map(r => { let s = 0; r.words.forEach(w => { if (t.includes(w)) s += w.length; }); return { r, s }; })
     .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map(x => x.r);
 }
+
+function brainAdvice(q) {
+  const t = String(q || '').toLowerCase();
+  const out = [];
+  if (/build|bhej|publish|release|itch/.test(t)) {
+    const reports = store('reports', []);
+    if (!reports.length) out.push({ v: 'Faisla abhi nahi ho sakta', why: 'Koi test report save nahi hai. Pehle Game test report banao, phir raay dunga.', src: 'evidence: 0 reports' });
+    else {
+      const r = reports[0];
+      const fails = (r.text.match(/FAIL/g) || []).length;
+      const high = (r.text.match(/\[High\]/g) || []).length;
+      out.push({ v: (fails || high) ? 'Abhi mat bhejo' : 'Bhej sakte ho', why: fails ? fails + ' area fail hain' + (high ? ' aur ' + high + ' high bug' : '') + ' - pehle wahi theek karo.' : 'Koi FAIL nahi, koi high bug nahi.', src: 'evidence: ' + r.d + ' report (' + r.v + ')' });
+    }
+  }
+  if (/aaj|kaam|kya karun|kya karna|today|brief/.test(t)) {
+    const b = briefItems();
+    if (!b.length) out.push({ v: 'Aaj ka plan set nahi hai', why: 'Upload planner, Exam plan ya Library queue me kaam daalo.', src: 'evidence: 0 plans' });
+    else { const left = b.filter(x => !x.ok); out.push({ v: left.length ? 'Pehle: ' + left[0].k : 'Sab ho gaya', why: left.length ? left[0].v : 'Aaj ke saare kaam done.', src: 'evidence: ' + b.length + ' sources' }); }
+  }
+  if (/library|kitab|book|target/.test(t)) {
+    const q2 = store('queue', null);
+    if (!q2) out.push({ v: 'Library ka hisaab nahi hai', why: 'Library queue kholo aur aaj ki kitabein daalo.', src: 'evidence: queue khali' });
+    else { const left = Math.max(0, q2.target - (q2.day === today() ? q2.doneToday : 0)); out.push({ v: left ? left + ' books baaki' : 'Target poora', why: 'Aaj ' + q2.doneToday + ' hui, target ' + q2.target + '.', src: 'evidence: library queue' }); }
+  }
+  if (/site|down|khuli|uptime/.test(t)) {
+    const s = store('siteResults', {}), urls = Object.keys(s);
+    if (!urls.length) out.push({ v: 'Sites check nahi hui', why: 'Sites kholo, check apne aap chalega.', src: 'evidence: 0 checks' });
+    else { const down = urls.filter(u => !s[u].ok); out.push({ v: down.length ? down.length + ' site band' : 'Sab sites theek', why: down.length ? down.join(', ') : urls.length + ' sites khuli hain.', src: 'evidence: last check' }); }
+  }
+  return out;
+}
+
 function renderBrain(app) {
   const wrap = h('div', 'box');
   wrap.appendChild(h('b', '', 'Brain - kya karna hai?'));
@@ -1274,6 +1306,21 @@ function renderBrain(app) {
     card.appendChild(h('b', '', 'Ye chalaunga: ' + main.label));
     card.appendChild(h('span', '', 'Dabao to khul jayega. Kuch apne aap nahi chalta.'));
     out.appendChild(card);
+    const adv = brainAdvice(q.value);
+    if (adv.length) {
+      const ab = h('div'); ab.style.marginTop = '10px';
+      ab.appendChild(h('b', '', 'Meri raay'));
+      adv.forEach(a => {
+        const c = h('div', 'box'); c.style.margin = '8px 0 0';
+        const v = h('div', '', a.v); v.style.fontWeight = '700';
+        c.appendChild(v); c.appendChild(h('div', 'muted', a.why)); c.appendChild(h('div', 'muted', a.src));
+        ab.appendChild(c);
+      });
+      out.appendChild(ab);
+    }
+    const note = h('div', 'muted', 'Note: ye faisla rule-based hai - aapka data padh kar niyam lagta hai. AI model wali salah abhi jodi nahi gayi. Raay sirf salah hai, koi kaam apne aap nahi chalta.');
+    note.style.marginTop = '8px';
+    out.appendChild(note);
     if (picks.length > 1) {
       out.appendChild(h('div', 'muted', 'Agar galat ho to:'));
       picks.slice(1).forEach(p => { const a = h('a', 'pill', p.label); a.href = '#/tools/' + p.id; out.appendChild(a); });
@@ -1299,6 +1346,7 @@ function renderDash(app, projectsOnly) {
   const st = h('div', 'stat');
   if (!projectsOnly) [['Projects', items.length], ['Live', live], ['Tools', TOOLS.length], ['Aaj baaki', todo]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
   app.appendChild(st);
+  if (!projectsOnly) renderBrain(app);
   if (!projectsOnly) app.appendChild(h('h3', '', 'Aaj ka kaam'));
   if (!projectsOnly && !brief.length) {
     app.appendChild(h('div', 'empty', 'Brief khali hai. Upload planner, Exam plan ya Library queue me apna kaam daalo - phir dashboard roz batayega kya karna hai.'));
@@ -1523,4 +1571,4 @@ window.addEventListener('hashchange', route);
 
 </script>
 </body>
-</html>
+  </html>
