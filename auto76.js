@@ -201,13 +201,16 @@ auto('cron-explain', 'Cron ka matlab', 'Cron expression ko aasan bhasha me samjh
   };
   const days = { '0': 'itwar', '1': 'somvar', '2': 'mangal', '3': 'budh', '4': 'guru', '5': 'shukra', '6': 'shani', '7': 'itwar' };
   L.push('  ' + expr);
-  L.push('  Minute: ' + say(mi, 'minute'));
-  L.push('  Ghanta: ' + say(ho, 'ghanta'));
+  L.push('  Minute: ' + say(mi, 'minute').replace(' par', ''));
+  L.push('  Ghanta: ' + say(ho, 'ghanta').replace(' par', ''));
   L.push('  Mahine ka din: ' + say(dom, 'din'));
   L.push('  Mahina: ' + say(mon, 'mahina'));
   L.push('  Hafta: ' + say(dow, 'din'));
   if (/^[0-6]$/.test(dow)) L.push('  Matlab: har ' + days[dow] + ' ko.');
   if (/^[1-5]$/.test(dow) && dom === '*') L.push('  Matlab: kaam ke din (somvar se shukra).');
+  if (dow === '1-5') L.push('  Matlab: kaam ke din, somvar se shukra.');
+  if (dow === '0,6' || dow === '6,0') L.push('  Matlab: sirf Saturday aur Sunday.');
+  if (/^\d+$/.test(mi) && /^\d+$/.test(ho) && dom === '*' && dow === '*') L.push('  Matlab: roz ' + ho + ':' + String(mi).padStart(2, '0') + ' baje (server ke time par).');
   L.push('');
   L.push('  Server ka time zone dekho - UTC ho to IST se 5:30 ghante ka farq padta hai.');
   L.push('  Din aur hafta dono set ho to cron DONO me chalta hai (ya wala niyam), kisi-kisi system me.');
