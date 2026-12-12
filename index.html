@@ -1241,6 +1241,24 @@ const PROJECT_WORK = {
   'Bio site': { live: ['watcher'], pending: [] },
   '@themoralstory_ai': { live: [], pending: ['Paused hai - kuch nahi chal raha'] }
 };
+
+const PROJECT_CONTROLS = {
+  'Husaini Library': ['Nayi kitab library per publish karna - admin login chahiye', 'Book delete karna - admin login chahiye'],
+  'Husaini Library (Vercel copy)': ['Vercel deploy chalana - token chahiye'],
+  'Ahkam Seekho': ['Seedha YouTube/Instagram per upload - platform login chahiye', 'Reel delete karna - platform login chahiye'],
+  'Islam Ki Tareekh': ['Video upload karna - platform login chahiye'],
+  'Street Empire': ['Naya build itch.io per daalna - butler login chahiye'],
+  'Padhai Class 10': [],
+  'Zama Designs': ['Client ko message bhejna - WhatsApp approval chahiye'],
+  'Jarvis': ['Paused hai - control jaan-boojh kar band hai'],
+  'Zama Share': ['Pehle iska kaam tay karna hai'],
+  'Zama Studio': ['Andar ke kaam abhi Zama OS me nahi'],
+  'Zama Work Hub': [],
+  'The Royal Cafe': ['Site edit karna - admin login chahiye'],
+  'Bio site': ['Naya page publish karna - GitHub token chahiye'],
+  '@themoralstory_ai': ['Paused hai - control jaan-boojh kar band hai']
+};
+
 function toolName(id) { const t = TOOLS.find(x => x.id === id) || AUTOS.find(a => a.id === id); return t ? t.name : id; }
 function renderProject(app, key) {
   const items = store('dash', DASH);
@@ -1259,6 +1277,39 @@ function renderProject(app, key) {
   if (!w.pending.length) app.appendChild(h('p', 'muted', 'Kuch pending nahi.'));
   w.pending.forEach(t => app.appendChild(h('div', 'muted', '\u2022 ' + t)));
   if (!p.u) app.appendChild(h('p', 'muted', 'Is project ka public link mere paas verify nahi hai, isliye link nahi diya.'));
+  app.appendChild(h('h3', '', 'Control'));
+  const ctl = h('div', 'box');
+  const stRow = h('div', 'row');
+  const s2 = sel(['Live', 'Pending', 'Broken', 'Paused']); s2.value = p.s;
+  s2.onchange = () => { const a = store('dash', DASH); const t = a.find(x => slug(x.n) === key); t.s = s2.value; save('dash', a); addLog('Status badla: ' + p.n + ' -> ' + s2.value); route(); };
+  stRow.appendChild(field('Status', s2));
+  const nIn = inp('Aage kya karna hai?'); nIn.value = p.note || '';
+  const nBtn = h('button', 'btn ghost sm', 'Note save'); nBtn.type = 'button';
+  nBtn.onclick = () => { const a = store('dash', DASH); const t = a.find(x => slug(x.n) === key); t.note = nIn.value; save('dash', a); addLog('Note update: ' + p.n); route(); };
+  stRow.appendChild(field('Note', nIn)); ctl.appendChild(stRow); ctl.appendChild(nBtn);
+  if (p.u) {
+    const chk = h('button', 'btn ghost sm', 'Site check karo'); chk.type = 'button';
+    const res = h('div', 'muted'); res.style.marginTop = '8px';
+    chk.onclick = async () => {
+      chk.disabled = true; res.textContent = 'Check ho raha hai...';
+      let ok = false;
+      try { const c = new AbortController(); const to = setTimeout(() => c.abort(), 9000); await fetch(p.u, { mode: 'no-cors', cache: 'no-store', signal: c.signal }); clearTimeout(to); ok = true; } catch (e) { ok = false; }
+      const r = store('siteResults', {}); r[p.u] = { ok, t: Date.now() }; save('siteResults', r);
+      addLog('Site check: ' + p.n + ' - ' + (ok ? 'khuli hai' : 'nahi khuli'));
+      res.textContent = ok ? 'Khuli hai (' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ')' : 'Nahi khuli';
+      chk.disabled = false;
+    };
+    ctl.appendChild(chk); ctl.appendChild(res);
+  }
+  const logIn = inp('Kya hua? (log me likhne ke liye)');
+  const logBtn = h('button', 'btn ghost sm', 'Log me likho'); logBtn.type = 'button';
+  logBtn.onclick = () => { if (!logIn.value.trim()) return; addLog(p.n + ': ' + logIn.value.trim()); logIn.value = ''; logBtn.textContent = 'Likh diya'; setTimeout(() => logBtn.textContent = 'Log me likho', 1200); };
+  ctl.appendChild(logIn); ctl.appendChild(logBtn);
+  app.appendChild(ctl);
+  const pend = PROJECT_CONTROLS[p.n] || [];
+  app.appendChild(h('h3', '', 'Controls jo abhi nahi chal sakte \u00b7 ' + pend.length));
+  if (!pend.length) app.appendChild(h('p', 'muted', 'Sab control jo yahan ban sakte the, ban gaye.'));
+  pend.forEach(t => app.appendChild(h('div', 'muted', '\u2022 ' + t)));
 }
 
 function renderProjects(app) {
