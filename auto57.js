@@ -227,4 +227,4 @@ auto('account-fee-compare', 'Two accounts compare', 'Do account ke charge aur fa
 });
 
 /* loader */
-(function () { try { document.write('<script src="next.js?v=2"><\/script>'); } catch (e) {} })();
+(function () { try { document.write('<script src="next.js?t=' + Date.now() + '"><\/script>'); } catch (e) {} })();
