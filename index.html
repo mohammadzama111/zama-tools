@@ -1313,12 +1313,14 @@ function renderBrain(app) {
       adv.forEach(a => {
         const c = h('div', 'box'); c.style.margin = '8px 0 0';
         const v = h('div', '', a.v); v.style.fontWeight = '700';
-        c.appendChild(v); c.appendChild(h('div', 'muted', a.why)); c.appendChild(h('div', 'muted', a.src));
+        const conf = /evidence: 0/.test(a.src) ? 'low' : 'high';
+        const tag = h('span', 'pill ' + (conf === 'high' ? 'ok' : 'warn'), 'provider: local-rules \u00b7 confidence: ' + conf);
+        c.appendChild(v); c.appendChild(tag); c.appendChild(h('div', 'muted', a.why)); c.appendChild(h('div', 'muted', a.src));
         ab.appendChild(c);
       });
       out.appendChild(ab);
     }
-    const note = h('div', 'muted', 'Note: ye faisla rule-based hai - aapka data padh kar niyam lagta hai. AI model wali salah abhi jodi nahi gayi. Raay sirf salah hai, koi kaam apne aap nahi chalta.');
+    const note = h('div', 'muted', 'Note: is waqt sirf ek provider chalu hai - local-rules, jo aapka data padh kar niyam lagata hai. AI model ka provider abhi joda nahi gaya. Jawab ka format wahi hai jo model provider dega (salah, confidence, evidence). Raay sirf salah hai, koi kaam apne aap nahi chalta.');
     note.style.marginTop = '8px';
     out.appendChild(note);
     if (picks.length > 1) {
@@ -1577,4 +1579,4 @@ window.addEventListener('hashchange', route);
 
 </script>
 </body>
-      </html>
+          </html>
