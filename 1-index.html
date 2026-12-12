@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1f18">
+<title>Zama Tools</title>
+<style>
+:root{--bg:#0b1f18;--card:#122b22;--card2:#17352a;--line:#22493a;--gold:#e8c06a;--text:#eef5f1;--dim:#9db4a9}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--gold);text-decoration:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:rgba(11,31,24,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header b{font-size:17px;letter-spacing:.2px}
+header span{font-size:12px;color:var(--dim)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+footer{max-width:760px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:var(--dim)}
+.hero{padding:10px 2px 16px}
+.hero h1{margin:0 0 4px;font-size:24px}
+.hero p{margin:0;color:var(--dim);font-size:14px}
+.grid{display:grid;gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card b{display:block;font-size:16px;margin-bottom:4px;color:var(--text)}
+.card span{display:block;font-size:13.5px;color:var(--dim)}
+.card:active{background:var(--card2)}
+.back{display:inline-block;margin:4px 0 12px;font-size:14px}
+h2{margin:0 0 12px;font-size:20px}
+h3{margin:18px 0 8px;font-size:15px;color:var(--gold);letter-spacing:.3px;text-transform:uppercase}
+.field{display:block;margin:0 0 12px}
+.lbl{display:block;font-size:13px;color:var(--dim);margin-bottom:5px}
+input,select,textarea{width:100%;background:#0e241d;border:1px solid var(--line);border-radius:10px;color:var(--text);font:15px/1.45 inherit;padding:10px 11px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{display:inline-block;background:var(--gold);color:#1a2b22;border:0;border-radius:10px;padding:11px 16px;font:600 15px inherit;margin:4px 6px 4px 0;cursor:pointer}
+.btn:active{opacity:.85}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--line)}
+.btn.sm{padding:7px 11px;font-size:13px}
+.out{margin-top:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.box .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.box .hd b{font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:.4px}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;font:14px/1.5 ui-monospace,Menlo,monospace;color:var(--text)}
+.muted{color:var(--dim);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+canvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;background:#000}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);margin:0 6px 6px 0}
+.pill.ok{color:#8fe0b0;border-color:#2f6b4a}
+.pill.warn{color:#f0c27a;border-color:#7a5a2a}
+.pill.bad{color:#f09a9a;border-color:#7a3a3a}
+.big{font-size:30px;font-weight:700}
+.list{margin:0;padding:0;list-style:none}
+.list li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
+.tick{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tick:last-child{border-bottom:0}
+.tick input{width:20px;height:20px;flex:0 0 20px}
+.bar{height:8px;background:#0e241d;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:7px 13px;font:14px inherit}
+.tabs button.on{color:#1a2b22;background:var(--gold);border-color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+<header><b>Zama Tools</b><span id="count"></span></header>
+<main id="app"></main>
+<footer>Sab kuch aapke phone me hi chalta hai - koi login nahi, koi data bahar nahi jata.</footer>
+<script>
+/* Zama Tools - core helpers, registry, router */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function store(key, def) { try { const v = localStorage.getItem('zt.' + key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function save(key, val) { try { localStorage.setItem('zt.' + key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+function copy(text, btn) {
+  const done = () => { if (!btn) return; const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = t; }, 1200); };
+  const fb = () => { const t = h('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { } t.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
+}
+function download(blob, name) {
+  const a = h('a'); const url = URL.createObjectURL(blob); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function copyBtn(text, label) { const b = h('button', 'btn ghost sm', label || 'Copy'); b.type = 'button'; b.onclick = () => copy(text, b); return b; }
+function field(label, node) { const w = h('label', 'field'); w.appendChild(h('span', 'lbl', label)); w.appendChild(node); return w; }
+function ta(ph, rows) { const t = h('textarea'); t.placeholder = ph || ''; if (rows) t.rows = rows; return t; }
+function inp(ph, type) { const i = h('input'); i.type = type || 'text'; i.placeholder = ph || ''; return i; }
+function sel(opts) { const s = document.createElement('select'); opts.forEach(o => { const op = h('option', '', o); op.value = o; s.appendChild(op); }); return s; }
+function box(title, text, extra) {
+  const b = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', title));
+  if (text != null) hd.appendChild(copyBtn(text)); if (extra) hd.appendChild(extra);
+  b.appendChild(hd); if (text != null) b.appendChild(h('pre', '', text)); return b;
+}
+const STOP = new Set(('a an the and or but if then than that this these those of in on at to for from by with without as is are was were be been being it its i you he she we they them his her their our your my me us do does did done not no nor so such about into over under more most very can could will would should may might must have has had also just only s t don now how what why when where who which all any some each other own same too both few many much').split(' '));
+function words(text) { return (text.toLowerCase().match(/[a-z\u0900-\u097f\u0600-\u06ff][a-z\u0900-\u097f\u0600-\u06ff'\u2019-]*/g) || []); }
+function keywords(text, n) { const f = {}; words(text).forEach(w => { if (w.length < 3 || STOP.has(w)) return; f[w] = (f[w] || 0) + 1; }); return Object.keys(f).sort((a, b) => f[b] - f[a] || b.length - a.length).slice(0, n || 8); }
+function sentences(text) { return (String(text).replace(/\s+/g, ' ').match(/[^.!?\u0964]+[.!?\u0964]?/g) || []).map(s => s.trim()).filter(s => s.split(' ').length > 3); }
+function titleCase(s) { return String(s).replace(/\b[a-z]/g, c => c.toUpperCase()); }
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function slug(s) { return String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'book'; }
+const TOOLS = [];
+function reg(id, name, kind, scale, desc, render) { TOOLS.push({ id, name, kind, scale, desc, render }); }
+const KIND_ORDER = ['Automating work', 'Building tools', 'Managing work'];
+const NICHES = {
+  'Ahkam Seekho': ['ahkamseekho', 'shia', 'islamicknowledge', 'hadees', 'quran', 'ahlebait', 'namaz', 'wuzu', 'roza', 'shiaahkam', 'islamicshorts', 'urduislamic', 'hindiislamic', 'fiqh', 'jafria'],
+  'Islam Ki Tareekh': ['islamkaitareekh', 'islamichistory', 'karbala', 'tareekh', 'islamicknowledge', 'shia', 'ahlebait', 'waqia', 'islamicshorts', 'urduislamic', 'hindiislamic', 'majlis', 'islamicstories', 'shiahistory'],
+  'Husaini Library': ['husainilibrary', 'shiabooks', 'islamicbooks', 'urdubooks', 'darsikitab', 'shialibrary', 'kutub', 'islamicknowledge', 'pdfbooks', 'quran'],
+  'Other channel': ['islamicknowledge', 'shia', 'islamicshorts', 'urduislamic', 'hindiislamic', 'ahlebait', 'quran', 'hadees']
+};
+function captionSet(text, channel) {
+  const kws = keywords(text, 6);
+  const sents = sentences(text);
+  const hook = (sents[0] || text.split('\n')[0] || '').replace(/\s+/g, ' ').slice(0, 110);
+  const mid = sents.slice(1, 3);
+  const base = NICHES[channel] || NICHES['Other channel'];
+  const ktags = kws.map(k => '#' + k.replace(/[^a-z0-9\u0900-\u097f]/g, '')).filter(t => t.length > 3);
+  const hashtags = Array.from(new Set(ktags.concat(base.map(t => '#' + t)))).slice(0, 22).join(' ');
+  const caption = [hook, '', mid.map(s => '\u2022 ' + s).join('\n'), '', 'Poora video dekhne ke liye profile per jao. Save karo aur share karo.', '', hashtags].join('\n').replace(/\n{3,}/g, '\n\n');
+  const desc = [hook, '', mid.join(' ') || sents.slice(0, 2).join(' '), '', 'Is video me: ' + kws.slice(0, 6).join(', '), '', 'Hamare saath judiye:', 'YouTube: youtube.com/@ahkamseekho', 'Instagram: instagram.com/ahkamseekho', 'Library: zama-shai-book-library.edgeone.app', '', hashtags.split(' ').slice(0, 8).join(' '), '', 'Disclaimer: Ahkam Quran, hadees aur Tawzeeh-ul-Masail se liye gaye hain. Amal se pehle apne Marja se tasdeeq kar lein.'].join('\n');
+  const tagList = Array.from(new Set(kws.concat(base))).join(', ').slice(0, 480);
+  const pinned = (sents[0] || hook).slice(0, 120) + '\n\nSawal ho to comment me likhiye, jawab zaroor milega.';
+  return { caption, desc, tagList, pinned, hook, hashtags };
+}
+function route() {
+  const id = (location.hash || '#/').replace(/^#\/?/, '');
+  const app = $('#app'); app.innerHTML = ''; window.scrollTo(0, 0);
+  const t = TOOLS.find(x => x.id === id);
+  if (!t) { renderHome(app); return; }
+  const back = h('a', 'back', '\u2190 All tools'); back.href = '#/'; app.appendChild(back);
+  app.appendChild(h('span', 'pill', t.scale));
+  app.appendChild(h('span', 'pill', t.kind));
+  const box2 = h('div', 'tool'); app.appendChild(box2); t.render(box2);
+  const n = h('div', 'muted'); n.style.marginTop = '24px'; app.appendChild(n);
+}
+function renderHome(app) {
+  $('#count').textContent = TOOLS.length + ' tools';
+  const hero = h('div', 'hero');
+  hero.appendChild(h('h1', '', 'Aapke kaam ke ' + TOOLS.length + ' tools'));
+  hero.appendChild(h('p', '', 'Har tool phone per chalta hai. Koi login nahi, koi paisa nahi, internet band ho to bhi chalta hai.'));
+  app.appendChild(hero);
+  KIND_ORDER.forEach(kind => {
+    const group = TOOLS.filter(t => t.kind === kind);
+    if (!group.length) return;
+    app.appendChild(h('h3', '', kind));
+    const grid = h('div', 'grid');
+    group.forEach(t => { const c = h('a', 'card'); c.href = '#/' + t.id; c.appendChild(h('b', '', t.name)); c.appendChild(h('span', '', t.desc)); c.appendChild(h('i', 'pill', t.scale)); grid.appendChild(c); });
+    app.appendChild(grid);
+  });
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- tool 1: title + thumbnail ---------- */
+const HOOKS = [
+  k => k + ' - jo har Shia ko pata hona chahiye',
+  k => 'Kya aap jaante hain ' + k + '?',
+  k => k + ': Quran aur Ahlebait (a.s.) ki roshni me',
+  k => '3 baatein ' + k + ' ke baare me jo koi nahi batata',
+  k => k + ' - 1 minute me samjho',
+  k => 'Ghalti: ' + k + ' me log ye karte hain',
+  k => k + ' ka asal matlab kya hai?',
+  k => 'Sawal: ' + k + ' | Jawab hadees se'
+];
+const HOOKS_TAREEKH = [
+  k => k + ' ki poori kahani - shuru se aakhir tak',
+  k => 'Tareekh ka wo waqia: ' + k,
+  k => k + ' - kya aapne ye suna hai?',
+  k => k + ' ke peeche chhupi sach',
+  k => k + ': 3 baatein jo tareekh me chhup gayi',
+  k => 'Waqia: ' + k + ' | Islam Ki Tareekh',
+  k => k + ' - 1 minute me tareekh',
+  k => 'Kya hua tha ' + k + ' ke baad?'
+];
+function titleScore(t) {
+  let s = 0; const notes = [];
+  if (t.length <= 60) { s += 25; notes.push('Length 60 ke andar - mobile per poora dikhega'); } else if (t.length <= 100) { s += 12; notes.push('Length 60 se zyada - mobile per kat sakta hai'); } else { notes.push('100 se zyada - YouTube reject karega'); }
+  if (/\d/.test(t)) { s += 15; notes.push('Number hai - click badhta hai'); }
+  if (/\?/.test(t)) { s += 15; notes.push('Sawal hai - curiosity badhti hai'); }
+  if (/\b(kya|kaise|kyun|kyu|why|how|jo|nahi|asal|sach)\b/i.test(t)) { s += 15; notes.push('Curiosity word mila'); }
+  if (/[|\-:]/.test(t)) { s += 10; notes.push('Channel/break hai - saaf padhne me aasan'); }
+  if (t.split(' ').length <= 12) { s += 20; notes.push('Chhota title - jaldi padha jata hai'); } else notes.push('Title lamba hai, chhota karo');
+  return { score: Math.min(100, s), notes };
+}
+function wrapLines(ctx, text, maxW, maxLines) {
+  const w = text.split(/\s+/); const lines = []; let cur = '';
+  for (const word of w) { const test = cur ? cur + ' ' + word : word; if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = word; if (lines.length === maxLines) break; } else cur = test; }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines) { const last = lines[maxLines - 1]; if (ctx.measureText(last).width > maxW) { let l = last; while (ctx.measureText(l + '...').width > maxW && l.length > 4) l = l.slice(0, -1); lines[maxLines - 1] = l + '...'; } }
+  return lines;
+}
+function drawThumb(cv, big, channel, sub) {
+  const ctx = cv.getContext('2d'); const W = cv.width, H = cv.height;
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#06231a'); g.addColorStop(1, '#0e4030');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(232,192,106,.35)'; ctx.lineWidth = 8; ctx.strokeRect(28, 28, W - 56, H - 56);
+  // dome + minarets
+  ctx.fillStyle = 'rgba(232,192,106,.16)';
+  ctx.beginPath(); ctx.arc(W * .8, H * .46, 120, Math.PI, 0); ctx.lineTo(W * .8 + 120, H * .78); ctx.lineTo(W * .8 - 120, H * .78); ctx.closePath(); ctx.fill();
+  ctx.fillRect(W * .8 - 150, H * .3, 16, H * .48); ctx.fillRect(W * .8 + 134, H * .3, 16, H * .48);
+  ctx.beginPath(); ctx.arc(W * .8, H * .3, 10, 0, Math.PI * 2); ctx.fill();
+  // moon
+  ctx.fillStyle = 'rgba(232,192,106,.9)'; ctx.beginPath(); ctx.arc(W * .9, H * .16, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0b2b21'; ctx.beginPath(); ctx.arc(W * .9 - 16, H * .16 - 8, 30, 0, Math.PI * 2); ctx.fill();
+  // big text
+  let size = 120; ctx.textBaseline = 'top';
+  let lines;
+  do { ctx.font = '800 ' + size + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; lines = wrapLines(ctx, big.toUpperCase(), W * .66, 3); size -= 6; } while (size > 40 && lines.length * size * 1.1 > H * .58);
+  ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+  let y = H * .30 - (lines.length * size * 1.12) / 2;
+  lines.forEach(l => { ctx.fillText(l, 70, y); y += size * 1.12; });
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  // underline
+  ctx.fillStyle = '#e8c06a'; ctx.fillRect(74, y + 10, Math.min(W * .5, 420), 10);
+  // channel
+  ctx.font = '600 34px system-ui,sans-serif'; ctx.fillStyle = '#e8c06a'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(channel, 74, H - 74);
+  if (sub) { ctx.font = '500 26px system-ui,sans-serif'; ctx.fillStyle = 'rgba(238,245,241,.75)'; const tw = ctx.measureText(channel).width; ctx.fillText(sub, 74 + tw + 18, H - 74); }
+}
+reg('video', 'Video kit', 'Building tools', 'tool', 'Title ideas, thumbnail PNG, caption, description aur tags - ek hi jagah.', box2 => {
+  box2.appendChild(h('h2', '', 'Video kit'));
+  const ch = sel(['Ahkam Seekho', 'Islam Ki Tareekh', 'Other channel']);
+  const topic = ta('Jaise: wuzu ke wajibat, Karbala ka waqia, namaz ke 5 arkan...', 3);
+  box2.appendChild(field('Channel', ch)); box2.appendChild(field('Topic ya poora script', topic));
+  const go = h('button', 'btn', 'Banao'); go.type = 'button'; box2.appendChild(go);
+  const out = h('div', 'out'); box2.appendChild(out);
+  go.onclick = () => {
+    const text = topic.value.trim(); if (!text) { topic.focus(); return; }
+    const k = titleCase(keywords(text, 1)[0] || text.split(' ').slice(0, 3).join(' '));
+    const hooks = ch.value === 'Islam Ki Tareekh' ? HOOKS_TAREEKH : HOOKS;
+    const titles = hooks.map(f => f(k));
+    out.innerHTML = '';
+    out.appendChild(h('h3', '', 'Title ideas - ' + k));
+    titles.forEach(t => {
+      const sc = titleScore(t);
+      const li = h('li');
+      const top = h('div', 'hd');
+      top.appendChild(h('b', '', t));
+      li.appendChild(top);
+      const meta = h('div', 'muted', 'Score ' + sc.score + '/100 \u00b7 ' + t.length + ' characters');
+      li.appendChild(meta);
+      const acts = h('div'); acts.style.marginTop = '6px'; acts.appendChild(copyBtn(t)); li.appendChild(acts);
+      const ul = h('ul'); ul.style.margin = '6px 0 0 16px'; ul.style.padding = '0';
+      sc.notes.slice(0, 3).forEach(n => { const l = h('li', 'muted', n); l.style.border = 0; l.style.padding = '0'; l.style.margin = '0 0 2px'; l.style.background = 'none'; ul.appendChild(l); });
+      li.appendChild(ul);
+      out.appendChild(h('ul', 'list')).appendChild(li);
+    });
+    // thumbnail
+    const words2 = keywords(text, 4).map(titleCase);
+    const big = words2.slice(0, 3).join(' ') || k;
+    const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+    drawThumb(cv, big, ch.value, '');
+    const wrap = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', 'Thumbnail (1280x720)'));
+    const dl = h('button', 'btn sm', 'Download PNG'); dl.type = 'button';
+    dl.onclick = () => { cv.toBlob(b => download(b, 'thumbnail-' + slug(big) + '.png'), 'image/png'); };
+    hd.appendChild(dl); wrap.appendChild(hd); wrap.appendChild(cv);
+    wrap.appendChild(h('div', 'muted', 'Text badalna hai? Neeche likho aur Dobara banao dabao.'));
+    const txt = inp('Thumbnail ka bada text', 'text'); txt.value = big.toUpperCase();
+    wrap.appendChild(txt);
+    const re = h('button', 'btn ghost sm', 'Dobara banao'); re.type = 'button';
+    re.onclick = () => { drawThumb(cv, txt.value || big, ch.value, ''); };
+    wrap.appendChild(re);
+    out.insertBefore(wrap, out.firstChild);
+    const cs = captionSet(text, ch.value);
+    out.appendChild(h('h3', '', 'Caption, description aur tags'));
+    out.appendChild(box('Instagram caption', cs.caption));
+    out.appendChild(box('YouTube description', cs.desc));
+    out.appendChild(box('Tags (YouTube)', cs.tagList));
+    out.appendChild(box('Pinned comment', cs.pinned));
+  };
+});
+
+</script>
+<script>
+/* Zama Tools - building tools: book kit, chapter notes, game report */
+/* ---------- Book kit ---------- */
+const CATS = ['Darsi', 'Ahkam', 'Tareekh', 'Aqaid', 'Quran', 'Duas', 'Majlis', 'Other'];
+function drawCover(cv, o) {
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#07271d'); g.addColorStop(.55, '#0d3a2b'); g.addColorStop(1, '#062019');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(232,192,106,.55)'; ctx.lineWidth = 6; ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.strokeStyle = 'rgba(232,192,106,.25)'; ctx.lineWidth = 2; ctx.strokeRect(60, 60, W - 120, H - 120);
+  // dome
+  ctx.fillStyle = 'rgba(232,192,106,.14)';
+  ctx.beginPath(); ctx.arc(W / 2, H * .30, 130, Math.PI, 0); ctx.lineTo(W / 2 + 130, H * .40); ctx.lineTo(W / 2 - 130, H * .40); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(W / 2, H * .30 - 130, 16, 0, Math.PI * 2); ctx.fill();
+  // category pill
+  ctx.fillStyle = 'rgba(232,192,106,.16)'; ctx.strokeStyle = 'rgba(232,192,106,.6)'; ctx.lineWidth = 2;
+  ctx.font = '600 34px system-ui,sans-serif'; const cw = ctx.measureText(o.cat).width + 60;
+  ctx.beginPath(); ctx.roundRect(W / 2 - cw / 2, H * .45, cw, 62, 31); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e8c06a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.cat, W / 2, H * .45 + 33);
+  // title
+  ctx.textBaseline = 'top'; ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12;
+  let size = 86; let lines;
+  do { ctx.font = '800 ' + size + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; lines = wrapLines(ctx, o.title, W - 220, 4); size -= 6; } while (size > 34 && lines.length * size * 1.18 > H * .30);
+  let y = H * .55;
+  lines.forEach(l => { ctx.fillText(l, W / 2, y); y += size * 1.18; });
+  ctx.shadowBlur = 0;
+  ctx.font = '500 40px system-ui,sans-serif'; ctx.fillStyle = 'rgba(238,245,241,.9)';
+  ctx.fillText(o.author || '', W / 2, y + 18);
+  if (o.pages) { ctx.font = '400 32px system-ui,sans-serif'; ctx.fillStyle = 'rgba(232,192,106,.85)'; ctx.fillText(o.pages + ' pages \u00b7 ' + o.lang, W / 2, y + 74); }
+  // footer
+  ctx.fillStyle = 'rgba(232,192,106,.9)'; ctx.fillRect(W / 2 - 160, H - 190, 320, 3);
+  ctx.font = '700 40px system-ui,sans-serif'; ctx.fillStyle = '#e8c06a'; ctx.fillText('HUSAINI LIBRARY', W / 2, H - 155);
+  ctx.font = '400 28px system-ui,sans-serif'; ctx.fillStyle = 'rgba(238,245,241,.6)'; ctx.fillText('zama-shai-book-library.edgeone.app', W / 2, H - 105);
+  ctx.textAlign = 'start';
+}
+reg('book', 'Book kit', 'Building tools', 'tool', 'Book ki details, cover image aur search check - ek book ready.', box2 => {
+  box2.appendChild(h('h2', '', 'Book kit'));
+  const t = inp('Kitab ka naam (Urdu, Roman ya English)');
+  const a = inp('Musannif ka naam');
+  const cat = sel(CATS), lang = sel(['Urdu', 'Arabic', 'Farsi', 'English']), pages = inp('Pages', 'number');
+  const row1 = h('div', 'row'); row1.appendChild(field('Category', cat)); row1.appendChild(field('Language', lang)); row1.appendChild(field('Pages', pages));
+  box2.appendChild(field('Title', t)); box2.appendChild(field('Author', a)); box2.appendChild(row1);
+  const go = h('button', 'btn', 'Ready karo'); go.type = 'button'; box2.appendChild(go);
+  const out = h('div', 'out'); box2.appendChild(out);
+  go.onclick = () => {
+    const o = { title: t.value.trim(), author: a.value.trim(), cat: cat.value, lang: lang.value, pages: pages.value.trim() };
+    if (!o.title) { t.focus(); return; }
+    out.innerHTML = '';
+    const siteTitle = o.title + (o.author ? ' \u2014 ' + o.author : '');
+    const fname = slug(o.cat) + '--' + slug(o.title) + (o.author ? '--' + slug(o.author) : '') + '.pdf';
+    const kws = Array.from(new Set(keywords(o.title + ' ' + o.author, 4).concat([o.cat.toLowerCase(), o.lang.toLowerCase(), 'shia', 'islamic book']))).join(', ');
+    const desc = o.title + (o.author ? ', ' + o.author + ' ki likhi hui kitab.' : '.') + ' ' + o.cat + ' section me ' + o.lang + ' zaban me' + (o.pages ? ', ' + o.pages + ' pages' : '') + '. Husaini Library per muft padhein aur download karein.';
+    out.appendChild(box('Site per title', siteTitle));
+    out.appendChild(box('Description', desc));
+    out.appendChild(box('Keywords / tags', kws));
+    out.appendChild(box('File name', fname));
+    // cover
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1440;
+    drawCover(cv, o);
+    const wrap = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', 'Cover (1080x1440)'));
+    const dl = h('button', 'btn sm', 'Download PNG'); dl.type = 'button';
+    dl.onclick = () => cv.toBlob(b => download(b, 'cover-' + slug(o.title) + '.png'), 'image/png');
+    hd.appendChild(dl); wrap.appendChild(hd); wrap.appendChild(cv); out.appendChild(wrap);
+    // findability
+    const checks = [];
+    const add = (ok, txt) => checks.push({ ok, txt });
+    add(/\u0600-[\u06ff]/.test(o.title), 'Title me Urdu script hai (Urdu search ke liye zaroori)');
+    add(/[a-zA-Z]/.test(o.title), 'Title me Roman/English spelling hai (phone search ke liye)');
+    add(!!o.author, 'Author ka naam diya hai');
+    add(o.cat !== 'Other', 'Sahi category chuni hai');
+    add(!!o.pages, 'Pages count diya hai');
+    add(desc.length > 90, 'Description 90+ characters ki hai');
+    const score = Math.round(checks.filter(c => c.ok).length / checks.length * 100);
+    const fw = h('div', 'box'); const fhd = h('div', 'hd'); fhd.appendChild(h('b', '', 'Search check'));
+    fhd.appendChild(h('span', 'pill ' + (score >= 80 ? 'ok' : score >= 50 ? 'warn' : 'bad'), score + '/100'));
+    fw.appendChild(fhd);
+    checks.forEach(c => fw.appendChild(h('div', 'muted', (c.ok ? '\u2713 ' : '\u2717 ') + c.txt)));
+    fw.appendChild(h('div', 'muted', 'Score sirf details ki tayyari batata hai. Neeche link dabao aur dekho Google per nazar aati hai ya nahi.'));
+    const site = 'zama-shai-book-library.edgeone.app';
+    const links = h('div'); links.style.marginTop = '10px';
+    [['Google: site per dekho', 'https://www.google.com/search?q=site:' + site + ' ' + encodeURIComponent(o.title)],
+    ['Google: kitab dhoondo', 'https://www.google.com/search?q=' + encodeURIComponent(o.title + ' ' + o.author + ' pdf')],
+    ['Library me search', 'https://' + site + '/?q=' + encodeURIComponent(o.title)]].forEach(l => {
+      const a2 = h('a', 'btn ghost sm', l[0]); a2.href = l[1]; a2.target = '_blank'; a2.rel = 'noopener'; a2.style.display = 'inline-block'; links.appendChild(a2);
+    });
+    fw.appendChild(links); out.appendChild(fw);
+  };
+});
+
+/* ---------- Chapter to notes ---------- */
+reg('notes', 'Chapter se notes', 'Building tools', 'tool', 'Chapter paste karo - short notes, words aur sawal ban jayenge.', box2 => {
+  box2.appendChild(h('h2', '', 'Chapter se notes'));
+  const subj = sel(['Math', 'Science', 'English', 'Hindi', 'Social Science', 'Other']);
+  const txt = ta('Chapter ka text paste karo...', 8);
+  box2.appendChild(field('Subject', subj)); box2.appendChild(field('Chapter text', txt));
+  const go = h('button', 'btn', 'Notes banao'); go.type = 'button'; box2.appendChild(go);
+  const out = h('div', 'out'); box2.appendChild(out);
+  go.onclick = () => {
+    const text = txt.value.trim(); if (text.length < 80) { txt.focus(); return; }
+    out.innerHTML = '';
+    const f = {}; words(text).forEach(w => { if (w.length > 2 && !STOP.has(w)) f[w] = (f[w] || 0) + 1; });
+    const sents = sentences(text);
+    const scored = sents.map((s, i) => { const ws = words(s).filter(w => !STOP.has(w)); const sc = ws.reduce((a, w) => a + (f[w] || 0), 0) / Math.sqrt(ws.length || 1) + (i === 0 ? 3 : 0); return { s, sc, i }; });
+    const top = scored.slice().sort((x, y) => y.sc - x.sc).slice(0, 9).sort((x, y) => x.i - y.i);
+    const terms = Object.keys(f).sort((x, y) => f[y] - f[x]).slice(0, 10);
+    const notes = top.map(x => '\u2022 ' + x.s).join('\n');
+    out.appendChild(box('Short notes', notes));
+    out.appendChild(box('Important words', terms.map(w => w + ' (' + f[w] + ')').join('\n')));
+    const qs = [];
+    top.slice(0, 5).forEach((x, n) => {
+      const ws = words(x.s).filter(w => f[w] >= 2 && w.length > 4);
+      if (!ws.length) return;
+      const w = ws[0];
+      const blank = x.s.replace(new RegExp('\\b' + w + '\\b', 'i'), '________');
+      qs.push({ q: (n + 1) + '. ' + blank, a: w });
+    });
+    terms.slice(0, 3).forEach((w, n) => qs.push({ q: (qs.length + 1) + '. "' + w + '" kya hai? Apne shabdon me likho.', a: 'Chapter me dekho - "' + w + '" wala hissa padho.' }));
+    const qtext = qs.map(x => x.q).join('\n\n');
+    out.appendChild(box('Practice sawal', qtext));
+    const answers = qs.map((x, n) => (n + 1) + '. ' + x.a).join('\n');
+    const aw = h('div', 'box'); const ahd = h('div', 'hd'); ahd.appendChild(h('b', '', 'Jawab (pehle khud karo)'));
+    const show = h('button', 'btn ghost sm', 'Dikhao'); show.type = 'button';
+    const pre = h('pre', '', answers); pre.style.display = 'none';
+    show.onclick = () => { const vis = pre.style.display !== 'none'; pre.style.display = vis ? 'none' : 'block'; show.textContent = vis ? 'Dikhao' : 'Chhupao'; };
+    ahd.appendChild(show); aw.appendChild(ahd); aw.appendChild(pre); out.appendChild(aw);
+    const all = 'NOTES\n' + notes + '\n\nWORDS\n' + terms.join(', ') + '\n\nQUESTIONS\n' + qtext + '\n\nANSWERS\n' + answers;
+    out.appendChild(copyBtn(all, 'Sab copy karo'));
+    const hist = store('notes', []); hist.unshift({ d: today(), s: subj.value, t: text.slice(0, 60) }); save('notes', hist.slice(0, 6));
+  };
+});
+
+/* ---------- Game test report ---------- */
+const AREAS = ['Jump', 'Bike riding', 'HUD / buttons', 'Controls', 'Traffic / cars', 'NPC', 'Sound', 'Loading speed', 'Save / login'];
+reg('report', 'Game test report', 'Building tools', 'tool', 'Test ke baad saaf report - kya theek, kya kharab, kya fix karna hai.', box2 => {
+  box2.appendChild(h('h2', '', 'Game test report'));
+  const ver = inp('v0.1.140'), dev = inp('Phone / device');
+  dev.value = 'Infinix Smart 9 HD (32-bit)';
+  const row1 = h('div', 'row'); row1.appendChild(field('Build version', ver)); row1.appendChild(field('Device', dev));
+  box2.appendChild(row1);
+  box2.appendChild(h('h3', '', 'Kya test kiya'));
+  const state = {};
+  AREAS.forEach(ar => {
+    const line = h('div', 'tick');
+    line.appendChild(h('span', '', ar)).style.flex = '1';
+    const s = sel(['Pass', 'Fail', 'Not tested']); s.style.width = '120px'; s.style.flex = '0 0 120px';
+    s.onchange = () => { state[ar] = s.value; };
+    state[ar] = 'Not tested';
+    line.appendChild(s); box2.appendChild(line);
+  });
+  box2.appendChild(h('h3', '', 'Bugs / problems'));
+  const bugs = h('div');
+  function addBug() {
+    const r = h('div', 'row'); r.style.marginBottom = '8px';
+    const what = inp('Kya hua?'); const sev = sel(['Low', 'Medium', 'High']);
+    const x = h('button', 'btn ghost sm', '\u00d7'); x.type = 'button'; x.onclick = () => r.remove();
+    r.appendChild(what); r.appendChild(sev); r.appendChild(x); bugs.appendChild(r);
+  }
+  addBug(); addBug();
+  box2.appendChild(bugs);
+  const more = h('button', 'btn ghost sm', '+ Bug add karo'); more.type = 'button'; more.onclick = addBug; box2.appendChild(more);
+  const go = h('button', 'btn', 'Report banao'); go.type = 'button'; box2.appendChild(go);
+  const out = h('div', 'out'); box2.appendChild(out);
+  go.onclick = () => {
+    out.innerHTML = '';
+    const pass = AREAS.filter(a => state[a] === 'Pass'), fail = AREAS.filter(a => state[a] === 'Fail'), nt = AREAS.filter(a => state[a] === 'Not tested');
+    const bugRows = Array.from(bugs.children).map((r, i) => ({ w: r.querySelector('input').value.trim(), s: r.querySelector('select').value })).filter(b => b.w);
+    const L = [];
+    L.push('# Street Empire - test report');
+    L.push('');
+    L.push('- Build: ' + (ver.value || '-'));
+    L.push('- Device: ' + (dev.value || '-'));
+    L.push('- Date: ' + today());
+    L.push('');
+    L.push('## Kya theek chala (' + pass.length + ')');
+    L.push(pass.length ? pass.map(a => '- ' + a + ': pass').join('\n') : '- Kuch bhi pass nahi hua');
+    L.push('');
+    L.push('## Kharab (' + fail.length + ')');
+    L.push(fail.length ? fail.map(a => '- ' + a + ': FAIL').join('\n') : '- Kuch fail nahi hua');
+    L.push('');
+    L.push('## Test nahi hua (' + nt.length + ')');
+    L.push(nt.length ? nt.map(a => '- ' + a).join('\n') : '- Sab test ho gaya');
+    L.push('');
+    L.push('## Bugs (' + bugRows.length + ')');
+    L.push(bugRows.length ? bugRows.map((b, i) => (i + 1) + '. [' + b.s + '] ' + b.w).join('\n') : '- Koi bug nahi mila');
+    L.push('');
+    L.push('## Aage kya karna hai');
+    const todo = bugRows.filter(b => b.s !== 'Low').map(b => '- Fix: ' + b.w).concat(fail.map(a => '- ' + a + ' dobara test karo'));
+    L.push(todo.length ? todo.join('\n') : '- Sab theek hai, agla feature banao');
+    const text = L.join('\n');
+    out.appendChild(box('Report', text));
+    const hist = store('reports', []); hist.unshift({ d: today(), v: ver.value || '-', text }); save('reports', hist.slice(0, 8));
+    if (hist.length > 1) {
+      const old = h('div', 'box'); old.appendChild(h('b', '', 'Purani reports'));
+      hist.slice(1).forEach(r => old.appendChild(h('div', 'muted', r.d + ' \u00b7 ' + r.v + ' \u00b7 ' + r.text.split('\n').length + ' lines')));
+      out.appendChild(old);
+    }
+  };
+});
+
+</script>
+<script>
+/* Zama Tools - automating: upload planner, site watcher, exam plan */
+function pad(n) { return String(n).padStart(2, '0'); }
+function ds(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function addDays(d, n) { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function niceDate(s) { const d = new Date(s + 'T00:00:00'); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+
+/* ---------- Upload planner ---------- */
+reg('planner', 'Upload planner', 'Automating work', 'software', 'Ready videos ki list do - kaunsi video kis din kis waqt jayegi, aaj kya due hai.', box2 => {
+  box2.appendChild(h('h2', '', 'Upload planner'));
+  const ch = sel(['Ahkam Seekho', 'Islam Ki Tareekh', 'Dono channels']);
+  const slots = inp('Slots (comma se)'); slots.value = '08:50, 12:00, 18:45';
+  const days = inp('Kitne din ka plan', 'number'); days.value = '7';
+  const vids = ta('Ek line me ek video ka naam\nHUKM 25 - Wuzu ke wajibat\nHUKM 26 - Namaz ke arkan', 6);
+  box2.appendChild(field('Channel', ch));
+  const r1 = h('div', 'row'); r1.appendChild(field('Roz ke slots', slots)); r1.appendChild(field('Din', days)); box2.appendChild(r1);
+  box2.appendChild(field('Ready videos (ek line me ek)', vids));
+  const go = h('button', 'btn', 'Plan banao'); go.type = 'button'; box2.appendChild(go);
+  const out = h('div', 'out'); box2.appendChild(out);
+  function renderPlan() {
+    const plan = store('plan', null); out.innerHTML = '';
+    if (!plan) { out.appendChild(h('p', 'muted', 'Abhi koi plan nahi. Upar list daal kar Plan banao dabao.')); return; }
+    const left = plan.items.filter(i => !i.done).length;
+    const todayItems = plan.items.filter(i => i.date === today());
+    out.appendChild(h('h3', '', 'Aaj due (' + todayItems.length + ')'));
+    if (!todayItems.length) out.appendChild(h('p', 'muted', 'Aaj ke liye kuch due nahi.'));
+    todayItems.forEach(it => out.appendChild(itemRow(it, renderPlan)));
+    out.appendChild(h('h3', '', 'Poora plan - ' + left + ' baaki / ' + plan.items.length));
+    let lastDate = '';
+    plan.items.forEach(it => {
+      if (it.date !== lastDate) { lastDate = it.date; const lab = h('div', 'muted', niceDate(it.date)); lab.style.margin = '10px 0 4px'; out.appendChild(lab); }
+      out.appendChild(itemRow(it, renderPlan, true));
+    });
+  }
+  function itemRow(it, refresh, compact) {
+    const li = h('div', 'tick');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!it.done;
+    cb.onchange = () => { const p = store('plan', null); const x = p.items.find(y => y.id === it.id); x.done = cb.checked; save('plan', p); refresh(); };
+    li.appendChild(cb);
+    const t = h('span', '', (compact ? it.time + ' \u00b7 ' : '') + it.title); t.style.flex = '1'; t.style.opacity = it.done ? '.5' : '1';
+    li.appendChild(t);
+    return li;
+  }
+  go.onclick = () => {
+    const list = vids.value.split('\n').map(s => s.trim()).filter(Boolean);
+    const times = slots.value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!list.length || !times.length) return;
+    const n = Math.max(1, parseInt(days.value, 10) || 7);
+    const items = []; let i = 0; let k = 0;
+    for (let d = 0; d < n && i < list.length; d++) {
+      for (let s = 0; s < times.length && i < list.length; s++) {
+        items.push({ id: 'p' + Date.now() + '-' + (k++), title: list[i++], date: ds(addDays(new Date(), d)), time: times[s], done: false });
+      }
+    }
+    save('plan', { channel: ch.value, items });
+    renderPlan();
+  };
+  renderPlan();
+});
+
+/* ---------- Site watcher ---------- */
+const DEFAULT_SITES = [
+  { n: 'Husaini Library (EdgeOne)', u: 'https://zama-shai-book-library.edgeone.app/' },
+  { n: 'Husaini Library (Vercel)', u: 'https://zama-shia-book-library.vercel.app/' },
+  { n: 'Bio site', u: 'https://mohammadzama111.github.io/' }
+];
+reg('watcher', 'Site watcher', 'Automating work', 'system', 'Aapki saari websites ek jagah - check karo kaunsi khuli hai aur kaunsi band.', box2 => {
+  box2.appendChild(h('h2', '', 'Site watcher'));
+  const out = h('div', 'out'); box2.appendChild(out);
+  const go = h('button', 'btn', 'Abhi check karo'); go.type = 'button'; box2.appendChild(go);
+  const addWrap = h('div', 'row'); const nw = inp('Site ka naam'), uw = inp('https://...');
+  const add = h('button', 'btn ghost', 'Add karo'); add.type = 'button';
+  addWrap.appendChild(nw); addWrap.appendChild(uw); addWrap.appendChild(add);
+  box2.appendChild(h('h3', '', 'Nayi site jodo')); box2.appendChild(addWrap);
+  function render() {
+    const sites = store('sites', DEFAULT_SITES), res = store('siteResults', {});
+    out.innerHTML = '';
+    sites.forEach((s, idx) => {
+      const r = res[s.u];
+      const li = h('div', 'tick');
+      const pill = h('span', 'pill ' + (!r ? '' : r.ok ? 'ok' : 'bad'), !r ? 'check nahi hua' : r.ok ? 'khuli hai' : 'band / nahi khuli');
+      const a = h('a', '', s.n); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; a.style.flex = '1';
+      li.appendChild(a); li.appendChild(pill);
+      if (r) li.appendChild(h('span', 'muted', new Date(r.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })));
+      const del = h('button', 'btn ghost sm', '\u00d7'); del.type = 'button';
+      del.onclick = () => { const st = store('sites', DEFAULT_SITES).filter(x => x.u !== s.u); save('sites', st); render(); };
+      li.appendChild(del);
+      out.appendChild(li);
+    });
+    out.appendChild(h('p', 'muted', 'Check sirf ye batata hai ki site aapke phone se khul rahi hai ya nahi. Andar ka error (jaise book load na hona) isse pata nahi chalta - uske liye site khol kar dekho.'));
+  }
+  go.onclick = async () => {
+    const sites = store('sites', DEFAULT_SITES), res = store('siteResults', {});
+    go.disabled = true; go.textContent = 'Check ho raha hai...';
+    for (const s of sites) {
+      let ok = false;
+      try {
+        const c = new AbortController(); const to = setTimeout(() => c.abort(), 9000);
+        await fetch(s.u, { mode: 'no-cors', cache: 'no-store', signal: c.signal });
+        clearTimeout(to); ok = true;
+      } catch (e) { ok = false; }
+      res[s.u] = { ok, t: Date.now() };
+    }
+    save('siteResults', res); go.disabled = false; go.textContent = 'Abhi check karo'; render();
+  };
+  add.onclick = () => {
+    if (!uw.value.trim()) return;
+    const st = store('sites', DEFAULT_SITES);
+    st.push({ n: nw.value.trim() || uw.value.trim(), u: uw.value.trim() });
+    save('sites', st); nw.value = ''; uw.value = ''; render();
+  };
+  render();
+});
+
+/* ---------- Exam plan ---------- */
+reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - roz ka portion khud ban jayega, aaj ka kaam saaf dikhega.', box2 => {
+  box2.appendChild(h('h2', '', 'Exam plan'));
+  const ex = inp('', 'date');
+  const mins = inp('Roz kitne minute', 'number'); mins.value = '60';
+  const chaps = ta('Ek line me ek chapter / lesson\nMath: Lesson 1 - Real Numbers\nMath: Lesson 2 - Polynomials\nScience: Chapter 1', 8);
+  const r1 = h('div', 'row'); r1.appendChild(field('Exam ki tareekh', ex)); r1.appendChild(field('Roz ke minute', mins)); box2.appendChild(r1);
+  box2.appendChild(field('Chapters (ek line me ek)', chaps));
+  const go = h('button', 'btn', 'Plan banao'); go.type = 'button'; box2.appendChild(go);
+  const out = h('div', 'out'); box2.appendChild(out);
+  function render() {
+    const p = store('examPlan', null); out.innerHTML = '';
+    if (!p) { out.appendChild(h('p', 'muted', 'Pehle plan banao.')); return; }
+    const done = p.items.filter(i => i.done).length;
+    const top = h('div', 'box');
+    top.appendChild(h('b', '', p.items.length + ' chapters \u00b7 ' + done + ' ho gaye \u00b7 exam ' + niceDate(p.exam)));
+    const bar = h('div', 'bar'); const fill = h('i'); fill.style.width = Math.round(done / p.items.length * 100) + '%'; bar.appendChild(fill); top.appendChild(bar);
+    out.appendChild(top);
+    const todays = p.items.filter(i => i.date === today());
+    out.appendChild(h('h3', '', 'Aaj ka portion (' + todays.length + ')'));
+    if (!todays.length) out.appendChild(h('p', 'muted', 'Aaj ke liye kuch nahi - ya plan khatam ho gaya, ya aaj rest day hai.'));
+    const row = it => {
+      const li = h('div', 'tick'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!it.done;
+      cb.onchange = () => { const q = store('examPlan', null); q.items.find(z => z.id === it.id).done = cb.checked; save('examPlan', q); render(); };
+      li.appendChild(cb); const s = h('span', '', it.ch); s.style.flex = '1'; s.style.opacity = it.done ? '.5' : '1'; li.appendChild(s);
+      li.appendChild(h('span', 'muted', it.mins + ' min')); return li;
+    };
+    todays.forEach(it => out.appendChild(row(it)));
+    out.appendChild(h('h3', '', 'Poora plan'));
+    let last = '';
+    p.items.forEach(it => {
+      if (it.date !== last) { last = it.date; const lab = h('div', 'muted', niceDate(it.date)); lab.style.margin = '10px 0 4px'; out.appendChild(lab); }
+      out.appendChild(row(it));
+    });
+  }
+  go.onclick = () => {
+    const list = chaps.value.split('\n').map(s => s.trim()).filter(Boolean);
+    const exam = ex.value; if (!list.length || !exam) { return; }
+    const perDay = Math.max(1, parseInt(mins.value, 10) || 60);
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const end = new Date(exam + 'T00:00:00');
+    const total = Math.max(1, Math.floor((end - start) / 86400000));
+    const studyDays = Math.max(1, total - 7); // last week = revision
+    const perDayCount = Math.max(1, Math.ceil(list.length / studyDays));
+    const items = []; let i = 0, d = 0, k = 0;
+    while (i < list.length) {
+      const day = ds(addDays(start, d));
+      const chunk = list.slice(i, i + perDayCount); i += perDayCount;
+      chunk.forEach(c => items.push({ id: 'e' + Date.now() + '-' + (k++), ch: c, date: day, mins: Math.round(perDay / chunk.length), done: false }));
+      d++; if (d > 400) break;
+    }
+    save('examPlan', { exam, items });
+    render();
+  };
+  render();
+});
+
+</script>
+<script>
+/* Zama Tools - managing: work dashboard, library queue, message library */
+const DASH = [
+  { n: 'Husaini Library', u: 'https://zama-shai-book-library.edgeone.app/', s: 'Live', note: 'Roz 50-100 books + cover' },
+  { n: 'Husaini Library (Vercel copy)', u: 'https://zama-shia-book-library.vercel.app/', s: 'Live', note: 'Dono copy ek jaisi rakho' },
+  { n: 'Ahkam Seekho (IG + YT)', u: 'https://www.instagram.com/ahkamseekho/', s: 'Live', note: 'Roz 3 upload - 8:50 AM, 12 PM, 6:45 PM' },
+  { n: 'Islam Ki Tareekh (YT)', u: 'https://www.youtube.com/', s: 'Pending', note: 'Pehla video banao' },
+  { n: 'Street Empire (game)', u: 'https://zamacity.itch.io/', s: 'Live', note: 'Har update itch.io per' },
+  { n: 'Zama Studio', u: '', s: 'Live', note: '' },
+  { n: 'The Royal Cafe', u: '', s: 'Live', note: '' },
+  { n: 'Zama Designs', u: 'https://www.instagram.com/zamadesigns.studio/', s: 'Pending', note: 'Client ka pehla order' }
+];
+reg('dash', 'Work dashboard', 'Managing work', 'system', 'Aapke saare kaam ek jagah - kya live hai, kya pending, kya kharab, aage kya karna hai.', box2 => {
+  box2.appendChild(h('h2', '', 'Work dashboard'));
+  const out = h('div', 'out'); box2.appendChild(out);
+  function render() {
+    const items = store('dash', DASH);
+    out.innerHTML = '';
+    // live state pulled from the other tools
+    const plan = store('plan', null), exam = store('examPlan', null), q = store('queue', null), sites = store('siteResults', {});
+    const due = plan ? plan.items.filter(i => i.date === today() && !i.done).length : 0;
+    const examToday = exam ? exam.items.filter(i => i.date === today() && !i.done).length : 0;
+    const booksLeft = q ? Math.max(0, q.target - (q.day === today() ? q.doneToday : 0)) : 0;
+    const down = Object.keys(sites).filter(u => !sites[u].ok);
+    const brief = h('div', 'box');
+    brief.appendChild(h('b', '', 'Aaj ka kaam (baaki tools se)'));
+    const lines = [];
+    if (plan) lines.push(due ? due + ' video upload due' : 'Aaj ke uploads ho gaye');
+    if (exam) lines.push(examToday ? examToday + ' chapter padhna hai' : 'Aaj ka portion poora');
+    if (q) lines.push(booksLeft ? booksLeft + ' books library me daalni hain' : 'Library target poora');
+    if (Object.keys(sites).length) lines.push(down.length ? down.length + ' site band hai - Site watcher kholo' : 'Saari sites khuli hain');
+    if (!lines.length) lines.push('Pehle Upload planner, Exam plan ya Library queue kholo - phir yahan sab dikhega.');
+    lines.forEach(l => brief.appendChild(h('div', 'muted', '\u2022 ' + l)));
+    out.appendChild(brief);
+    const count = s => items.filter(i => i.s === s).length;
+    const top = h('div', 'box');
+    top.appendChild(h('b', '', items.length + ' kaam'));
+    const pills = h('div'); pills.style.marginTop = '8px';
+    [['Live', 'ok'], ['Pending', 'warn'], ['Broken', 'bad'], ['Paused', '']].forEach(p => pills.appendChild(h('span', 'pill ' + p[1], p[0] + ': ' + count(p[0]))));
+    top.appendChild(pills); out.appendChild(top);
+    items.forEach((it, idx) => {
+      const card = h('div', 'box');
+      const hd = h('div', 'hd');
+      const nm = h('b', '', it.n); nm.style.color = 'var(--text)'; nm.style.fontSize = '15px'; nm.style.textTransform = 'none';
+      hd.appendChild(nm);
+      const st = sel(['Live', 'Pending', 'Broken', 'Paused']); st.value = it.s; st.style.width = '120px';
+      st.onchange = () => { const a = store('dash', DASH); a[idx].s = st.value; save('dash', a); render(); };
+      hd.appendChild(st); card.appendChild(hd);
+      const note = inp('Aage kya karna hai?'); note.value = it.note || '';
+      note.onchange = () => { const a = store('dash', DASH); a[idx].note = note.value; save('dash', a); };
+      card.appendChild(note);
+      const acts = h('div'); acts.style.marginTop = '8px';
+      if (it.u) { const a2 = h('a', 'btn ghost sm', 'Kholo'); a2.href = it.u; a2.target = '_blank'; a2.rel = 'noopener'; a2.style.marginRight = '6px'; acts.appendChild(a2); }
+      const del = h('button', 'btn ghost sm', 'Hatao'); del.type = 'button';
+      del.onclick = () => { const a = store('dash', DASH).filter((x, i) => i !== idx); save('dash', a); render(); };
+      acts.appendChild(del); card.appendChild(acts);
+      out.appendChild(card);
+    });
+    const addRow = h('div', 'row'); const nn = inp('Naya kaam ka naam'), uu = inp('Link (optional)');
+    const ad = h('button', 'btn ghost', 'Add karo'); ad.type = 'button';
+    ad.onclick = () => { if (!nn.value.trim()) return; const a = store('dash', DASH); a.push({ n: nn.value.trim(), u: uu.value.trim(), s: 'Pending', note: '' }); save('dash', a); render(); };
+    addRow.appendChild(nn); addRow.appendChild(uu); addRow.appendChild(ad);
+    out.appendChild(h('h3', '', 'Naya kaam jodo')); out.appendChild(addRow);
+  }
+  render();
+});
+
+/* ---------- Library queue ---------- */
+reg('queue', 'Library queue', 'Managing work', 'software', 'Roz ke 50 books ka hisaab - kaunsi upload hui, kaunsi baaki, category wise.', box2 => {
+  box2.appendChild(h('h2', '', 'Library queue'));
+  const out = h('div', 'out'); box2.appendChild(out);
+  const row = h('div', 'row'); const ti = inp('Kitab ka naam'), ca = sel(['Darsi', 'Ahkam', 'Tareekh', 'Aqaid', 'Quran', 'Duas', 'Majlis', 'Other']);
+  const ad = h('button', 'btn', 'Add karo'); ad.type = 'button';
+  row.appendChild(ti); row.appendChild(ca); row.appendChild(ad); box2.appendChild(row);
+  function render() {
+    const st = store('queue', { target: 50, books: [], day: today(), doneToday: 0 });
+    if (st.day !== today()) { st.day = today(); st.doneToday = 0; save('queue', st); }
+    out.innerHTML = '';
+    const top = h('div', 'box');
+    top.appendChild(h('b', '', 'Aaj: ' + st.doneToday + ' / ' + st.target + ' books'));
+    const bar = h('div', 'bar'); const f = h('i'); f.style.width = Math.min(100, Math.round(st.doneToday / st.target * 100)) + '%'; bar.appendChild(f); top.appendChild(bar);
+    const left = Math.max(0, st.target - st.doneToday);
+    top.appendChild(h('div', 'muted', left ? left + ' books baaki aaj ke target me' : 'Target poora! Shabash.'));
+    const trow = h('div', 'row'); const tg = inp('Roz ka target', 'number'); tg.value = st.target;
+    tg.onchange = () => { const s2 = store('queue', st); s2.target = parseInt(tg.value, 10) || 50; save('queue', s2); render(); };
+    trow.appendChild(tg); top.appendChild(trow);
+    out.appendChild(top);
+    const byCat = {}; st.books.forEach(b => { if (b.s === 'Uploaded') byCat[b.c] = (byCat[b.c] || 0) + 1; });
+    const catLine = Object.keys(byCat).map(k => k + ': ' + byCat[k]).join(' \u00b7 ');
+    if (catLine) out.appendChild(h('p', 'muted', 'Upload ho gayi - ' + catLine));
+    const pending = st.books.filter(b => b.s !== 'Uploaded');
+    out.appendChild(h('h3', '', 'Baaki (' + pending.length + ')'));
+    if (!pending.length) out.appendChild(h('p', 'muted', 'Koi kitab pending nahi.'));
+    st.books.forEach((b, i) => {
+      if (b.s === 'Uploaded') return;
+      const li = h('div', 'tick');
+      const s = sel(['To upload', 'Uploaded', 'Cover fixed', 'Duplicate']);
+      s.value = b.s; s.style.width = '140px'; s.style.flex = '0 0 140px';
+      s.onchange = () => {
+        const q = store('queue', null); q.books[i].s = s.value;
+        if (s.value === 'Uploaded') { if (q.day !== today()) { q.day = today(); q.doneToday = 0; } q.doneToday++; }
+        save('queue', q); render();
+      };
+      const nm = h('span', '', b.t + '  '); nm.style.flex = '1'; li.appendChild(nm);
+      li.appendChild(h('span', 'pill', b.c)); li.appendChild(s);
+      const del = h('button', 'btn ghost sm', '\u00d7'); del.type = 'button';
+      del.onclick = () => { const q = store('queue', null); q.books.splice(i, 1); save('queue', q); render(); };
+      li.appendChild(del); out.appendChild(li);
+    });
+    const exp = h('button', 'btn ghost sm', 'CSV download'); exp.type = 'button';
+    exp.onclick = () => {
+      const q = store('queue', null);
+      const csv = 'title,category,status\n' + q.books.map(b => '"' + b.t.replace(/"/g, '""') + '","' + b.c + '","' + b.s + '"').join('\n');
+      download(new Blob([csv], { type: 'text/csv' }), 'library-queue-' + today() + '.csv');
+    };
+    out.appendChild(exp);
+  }
+  ad.onclick = () => {
+    const t = ti.value.trim(); if (!t) return;
+    const q = store('queue', { target: 50, books: [], day: today(), doneToday: 0 });
+    t.split('\n').forEach(x => { if (x.trim()) q.books.push({ t: x.trim(), c: ca.value, s: 'To upload' }); });
+    ti.value = ''; save('queue', q); render();
+  };
+  ti.addEventListener('keydown', e => { if (e.key === 'Enter') ad.click(); });
+  render();
+});
+
+/* ---------- Message library ---------- */
+const MSGS = [
+  { t: 'Library invite', b: 'Assalamu alaikum {naam},\n\nHusaini Library per 1,300+ Urdu Shia kitaabein muft milti hain - darsi, ahkam, tareekh, sab.\n\nLink: https://zama-shai-book-library.edgeone.app/\n\nPadhein, download karein aur dua me yaad rakhein.' },
+  { t: 'Book request ka jawab', b: '{naam} bhai, aapki kitab "{}" library per daal di gayi hai. Search me naam likh kar dekh lein. Koi aur kitab chahiye ho to bata dein.' },
+  { t: 'Ahkam video share', b: 'Naya video aa gaya hai: {topic}\n\nDekhein aur share karein - jaanna har Shia per zaroori hai.\nInstagram: @ahkamseekho' },
+  { t: 'Design ka rate', b: 'Assalamu alaikum {naam},\n\n{kaam} ka rate: Rs {rate}\nDelivery: {din} din\nAdvance: 50%\n\nSample dekhna ho to bata dein. Shukriya.' },
+  { t: 'Thank you', b: 'JazakAllah {naam}! Aapke message ka shukriya. Koi bhi zaroorat ho to bejhijhak batayein.' },
+  { t: 'Busy hoon', b: 'Abhi thoda busy hoon, {waqt} tak free ho kar jawab deta hoon. InshaAllah.' }
+];
+reg('msgs', 'Message library', 'Managing work', 'tool', 'Baar baar bhejne wale WhatsApp messages save karo - search karo, copy karo, bhej do.', box2 => {
+  box2.appendChild(h('h2', '', 'Message library'));
+  const out = h('div', 'out'); box2.appendChild(out);
+  const search = inp('Message dhoondo...'); box2.appendChild(search);
+  function render() {
+    const list = store('msgs', MSGS);
+    out.innerHTML = '';
+    const q = search.value.trim().toLowerCase();
+    const shown = list.filter(m => !q || m.t.toLowerCase().includes(q) || m.b.toLowerCase().includes(q));
+    if (!shown.length) out.appendChild(h('p', 'muted', 'Kuch nahi mila.'));
+    shown.forEach(m => {
+      const b = h('div', 'box'); const hd = h('div', 'hd');
+      hd.appendChild(h('b', '', m.t)); hd.appendChild(copyBtn(m.b));
+      const wa = h('a', 'btn ghost sm', 'WhatsApp'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(m.b); wa.target = '_blank'; wa.rel = 'noopener';
+      hd.appendChild(wa); b.appendChild(hd);
+      b.appendChild(h('pre', '', m.b));
+      out.appendChild(b);
+    });
+  }
+  search.addEventListener('input', render);
+  const nw = inp('Naya message ka naam'), nb = ta('Message likho... {naam} jaisi jagah chhod sakte ho', 4);
+  const ad = h('button', 'btn', 'Save karo'); ad.type = 'button';
+  ad.onclick = () => { if (!nb.value.trim()) return; const l = store('msgs', MSGS); l.unshift({ t: nw.value.trim() || 'Message', b: nb.value.trim() }); save('msgs', l); nw.value = ''; nb.value = ''; render(); };
+  box2.appendChild(h('h3', '', 'Naya message')); box2.appendChild(field('Naam', nw)); box2.appendChild(field('Message', nb)); box2.appendChild(ad);
+  render();
+});
+
+</script>
+<script>
+/* Zama Tools - boot */
+(function () {
+  const app = document.getElementById('app');
+  if (!location.hash || location.hash === '#') location.hash = '#/';
+  route();
+  if (!TOOLS.length) app.textContent = 'Tools load nahi hue. Page refresh karo.';
+})();
+
+</script>
+</body>
+</html>
