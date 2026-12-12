@@ -888,7 +888,7 @@ function renderDash(app) {
   add.onclick = () => { const n = prompt('Project ka naam?'); if (!n) return; const u = prompt('Link (khali chhod sakte ho)') || ''; const a = store('dash', DASH); a.push({ n, u, s: 'Pending', note: '' }); save('dash', a); route(); };
   app.appendChild(add);
   if (broken) app.appendChild(h('p', 'muted', broken + ' project broken hai - status badal kar Live karo jab theek ho jaye.'));
-  save('summary', { live: live, pending: pending, broken: broken, tools: TOOLS.length, todo: todo, projects: items.length, at: Date.now() });
+  save('summary', { live: live, pending: pending, broken: broken, tools: TOOLS.length, todo: todo, projects: items.length, plans: !!(store('plan', null) || store('examPlan', null) || store('queue', null)), at: Date.now() });
 }
 function renderAutomate(app) {
   app.appendChild(h('h1', '', 'Automations'));
