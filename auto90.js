@@ -13,11 +13,12 @@ auto('journey-day-plan', 'Safar ke din ka plan', 'Nikalne se pahunchne tak ka pl
   const at = (mins) => { const t = ((p[0] * 60 + p[1] - mins) % 1440 + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
   L.push('  Train/bus: ' + nikal + (pahunch ? ' | pahunch: ' + pahunch : ''));
   L.push('');
-  L.push('  ' + at(station + 45) + '  uthna, naha-dho ke taiyar');
-  L.push('  ' + at(station + 25) + '  khana, chaai');
-  L.push('  ' + at(station + 10) + '  ghar se nikalna');
-  L.push('  ' + at(0) + '  station par (30 minute pehle)');
-  L.push('  ' + nikal + '  gaadi chalti hai');
+  const travel = station || 30;
+  L.push('  ' + at(30 + travel + 45) + '  uthna, naha-dho ke taiyar');
+  L.push('  ' + at(30 + travel + 25) + '  khana, chaai');
+  L.push('  ' + at(30 + travel) + '  ghar se nikalna (station ' + travel + ' minute)');
+  L.push('  ' + at(30) + '  station par (30 minute pehle)');
+  L.push('  ' + at(0) + '  gaadi chalti hai');
   if (pahunch) L.push('  ' + pahunch + '  pahunchna - bahar nikalne me 15 minute aur lagao');
   L.push('');
   L.push('  Ek din pehle: ticket print/screenshot, charger, paani ki bottle, aur kapde ka bag taiyar rakho.');
