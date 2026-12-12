@@ -813,13 +813,25 @@ auto('names', 'Book file names', 'Titles ki list do - har book ka saaf file name
     return slug(cat) + '--' + slug(t) + (a ? '--' + slug(a) : '') + '.pdf';
   }).join('\n');
 });
+const JOINERS = new Set(['al', 'ul', 'un', 'el', 'e', 'bin', 'ibn', 'ki', 'ka', 'ke', 'the', 'of', 'aur', 'wa']);
+function toks(t) { return new Set(norm(t).split(' ').filter(w => w.length > 1 && !JOINERS.has(w))); }
+function sim(a, b) {
+  let common = 0; a.forEach(w => { if (b.has(w)) common++; });
+  const j = common / Math.max(1, a.size + b.size - common);
+  if (j >= 0.6) return j;
+  // same words, one side has extra words (jild 1, part 2 etc.)
+  const small = a.size <= b.size ? a : b, big = a.size <= b.size ? b : a;
+  let all = true; small.forEach(w => { if (!big.has(w)) all = false; });
+  return all && small.size >= 2 ? 0.75 : j;
+}
 auto('dupes', 'Duplicate book finder', 'Library ki titles paste karo - milti julti (duplicate) kitabein pakad kar dikha dega.', v => {
   const items = lines(v); const out = []; const seen = [];
-  items.forEach((t, i) => {
-    const nt = norm(t); if (!nt) return;
-    let hit = null;
-    for (const s of seen) { const a = new Set(nt.split(' ')), b = new Set(s.nt.split(' ')); let common = 0; a.forEach(w => { if (b.has(w)) common++; }); const sim = common / Math.max(a.size, b.size); if (sim >= 0.8) { hit = s; break; } }
-    if (hit) out.push('SAME: "' + t + '"  ~  "' + hit.t + '"'); else seen.push({ t, nt });
+  items.forEach(t => {
+    const nt = toks(t); if (!nt.size) return;
+    let hit = null, best = 0;
+    for (const s of seen) { const sc = sim(nt, s.nt); if (sc >= 0.6 && sc > best) { best = sc; hit = s; } }
+    if (hit) out.push('SAME (' + Math.round(best * 100) + '%): "' + t + '"  ~  "' + hit.t + '"');
+    else seen.push({ t, nt });
   });
   return out.length ? out.join('\n') + '\n\n' + out.length + ' jodi mili - ek rakho, doosri hatao.' : 'Koi duplicate nahi mila (' + items.length + ' titles check kiye).';
 });
