@@ -1304,8 +1304,8 @@ function renderRules(app) {
   app.appendChild(b);
   RULES.forEach((r, i) => {
     const c = h('div', 'card');
-    const t = h('div', 'cardhead'); t.appendChild(h('b', '', (i + 1) + '. ' + r.n));
-    const pill = h('span', 'pill', 'RULE'); t.appendChild(pill);
+    const t = h('div', 'cardhead'); t.style.display = 'block'; t.appendChild(h('b', '', (i + 1) + '. ' + r.n));
+    const pill = h('span', 'pill', 'RULE'); pill.style.width = 'fit-content'; pill.style.marginTop = '6px'; t.appendChild(pill);
     c.appendChild(t);
     c.appendChild(h('div', 'muted', r.d));
     app.appendChild(c);
@@ -1725,4 +1725,4 @@ window.addEventListener('hashchange', route);
 
 </script>
 </body>
-    </html>
+      </html>
