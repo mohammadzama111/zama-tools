@@ -1530,6 +1530,12 @@ function renderAutomate(app) {
     const wrap = h('div'); wrap.appendChild(row); wrap.appendChild(why);
     app.appendChild(wrap);
   });
+  app.appendChild(h('h3', '', 'Catalogue ke categories'));
+  const CATS_LIST = [['Husaini Library', 30], ['Ahkam Seekho', 14], ['Islam Ki Tareekh', 10], ['Street Empire', 9], ['Padhai Class 10', 10], ['Developer workflow', 15], ['Sites aur uptime', 10], ['Zama Designs', 5], ['WhatsApp aur messages', 5], ['Data aur security', 6], ['AI workflow (review ke saath)', 6], ['App aur website banana', 15], ['Launch ke baad manage karna', 15]];
+  const catGrid = h('div');
+  CATS_LIST.forEach(c => catGrid.appendChild(h('span', 'pill', c[0] + ' \u00b7 ' + c[1])));
+  app.appendChild(catGrid);
+  app.appendChild(h('p', 'muted', 'Catalogue 116 rows likhe ja chuke hain; in me se 17 live hain. Baaki planned.'));
   app.appendChild(h('h3', '', 'Apne aap kya hota hai'));
   app.appendChild(h('div', 'box')).appendChild(h('pre', '', '1. Dashboard kholte hi aaj ka brief banta hai\n2. Sites kholte hi saari sites check hoti hain\n3. Har save log me likha jata hai\n4. Upload planner due uploads khud gin kar batata hai'));
 }
@@ -1571,4 +1577,4 @@ window.addEventListener('hashchange', route);
 
 </script>
 </body>
-  </html>
+      </html>
