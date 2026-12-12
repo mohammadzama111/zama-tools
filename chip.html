@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zama OS chip</title>
+<style>
+:root{--bg:#081712;--card:#102a21;--line:#1f4536;--gold:#e8c06a;--text:#eef5f1;--dim:#95ada2;--ok:#6fdc9b;--warn:#f0c27a;--bad:#f0908f}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.chip{display:block;width:100%;max-width:380px;background:linear-gradient(160deg,#102a21,#0a1f18);border:1px solid var(--line);border-radius:20px;padding:16px;text-decoration:none;color:var(--text)}
+.chip:active{border-color:#3a6b52}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nm{font:800 15px/1 inherit;letter-spacing:2px}
+.nm i{color:var(--gold);font-style:normal}
+.st{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ok);border:1px solid #2c6b4a;border-radius:99px;padding:3px 8px}
+.st.off{color:var(--bad);border-color:#77393a}
+.nums{display:flex;gap:8px;margin-bottom:12px}
+.nums div{flex:1;background:#0b2019;border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center}
+.nums b{display:block;font-size:19px;line-height:1.1}
+.nums span{font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+.live b{color:var(--ok)}.pend b{color:var(--warn)}.brk b{color:var(--bad)}
+.ln{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}
+.ln span{color:var(--dim)}
+.ln b{font-weight:600}
+.go{margin-top:11px;display:flex;align-items:center;justify-content:space-between;background:rgba(232,192,106,.1);border:1px solid rgba(232,192,106,.35);border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--gold)}
+</style>
+</head>
+<body>
+<a class="chip" id="chip" href="index.html?embed=1">
+  <div class="hd"><div class="nm">ZAMA <i>OS</i></div><div class="st" id="health">LIVE</div></div>
+  <div class="nums">
+    <div class="live"><b id="live">-</b><span>Live</span></div>
+    <div class="pend"><b id="pend">-</b><span>Pending</span></div>
+    <div class="brk"><b id="brk">-</b><span>Broken</span></div>
+  </div>
+  <div class="ln"><span>Tools</span><b id="tools">-</b></div>
+  <div class="ln"><span>Aaj ka kaam</span><b id="todo">-</b></div>
+  <div class="ln"><span>Sites</span><b id="sites">-</b></div>
+  <div class="go"><span>Poora Zama OS kholo</span><span>&#8594;</span></div>
+</a>
+<script>
+(function () {
+  function get(k, d) { try { var v = localStorage.getItem('zt.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  var D = get('dash', []);
+  var live = D.filter(function (p) { return p.s === 'Live'; }).length;
+  var pend = D.filter(function (p) { return p.s === 'Pending'; }).length;
+  var brk = D.filter(function (p) { return p.s === 'Broken'; }).length;
+  document.getElementById('live').textContent = live;
+  document.getElementById('pend').textContent = pend;
+  document.getElementById('brk').textContent = brk;
+  document.getElementById('tools').textContent = (get('tools', 10)) + ' tools';
+  var today = new Date(), ds = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  var n = 0, plan = get('plan', null), exam = get('examPlan', null), q = get('queue', null);
+  if (plan) n += plan.items.filter(function (i) { return i.date === ds && !i.done; }).length;
+  if (exam) n += exam.items.filter(function (i) { return i.date === ds && !i.done; }).length ? 1 : 0;
+  if (q) n += Math.max(0, q.target - (q.day === ds ? q.doneToday : 0)) ? 1 : 0;
+  document.getElementById('todo').textContent = D.length ? (n ? n + ' kaam baaki' : 'sab done') : 'set karo';
+  var s = get('siteResults', {}), urls = Object.keys(s), down = urls.filter(function (u) { return !s[u].ok; });
+  document.getElementById('sites').textContent = urls.length ? (down.length ? down.length + ' down' : urls.length + ' up') : 'check nahi hua';
+  var bad = brk > 0 || down.length > 0;
+  var h = document.getElementById('health'); h.textContent = bad ? 'DHYAN DO' : 'LIVE'; if (bad) h.className = 'st off';
+})();
+</script>
+</body>
+</html>
