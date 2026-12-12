@@ -911,7 +911,7 @@ function renderAutoList(app) {
 <script>
 /* Zama OS - automations installment 1 implementations (#1-#30 that need no backend) */
 /* ---- #1 PDF preflight (file input) ---- */
-auto('pdf-preflight', 'PDF preflight', 'PDF files chuno - har file par pass/fail: khaali, corrupt, pages, text layer.', async (v, files) => {
+auto('pdf-preflight', 'PDF preflight', 'PDF files chuno - size, %PDF header, EOF aur page count ka andaza. OCR/text layer check nahi karta.', async (v, files) => {
   const out = [];
   const list = files && files.length ? Array.from(files) : [];
   if (!list.length) return 'Koi file nahi chuni. "PDF chuno" dabao aur files select karo.';
@@ -1399,14 +1399,14 @@ function renderAutomate(app) {
     app.appendChild(card);
   });
   const st = h('div', 'stat');
-  [['Live automations', AUTOS.length], ['Planned (listed)', PLANNED.length + 30], ['Not written yet', 1000 - (PLANNED.length + 30)]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
+  [['Live automations', AUTOS.length], ['Written in catalogue', 60], ['Not written yet', 940]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
   app.appendChild(st);
   app.appendChild(h('h3', '', 'Batch automations (live) \u00b7 ' + AUTOS.length));
   app.appendChild(h('p', 'muted', 'Ek baar me poora kaam: list paste karo, saaf result mil jata hai.'));
   const grid = h('div', 'grid two');
   AUTOS.forEach(a => { const c = h('a', 'card'); c.href = '#/auto/' + a.id; c.appendChild(h('b', '', a.name)); c.appendChild(h('span', '', a.desc)); c.appendChild(h('i', 'pill', 'automation')); grid.appendChild(c); });
   app.appendChild(grid);
-  app.appendChild(h('h3', '', 'Planned \u00b7 ' + (PLANNED.length + 30) + ' (installment 1 ke baaki ' + PLANNED.length + ' + installment 2 ke 30)'));
+  app.appendChild(h('h3', '', 'Planned in catalogue \u00b7 ' + (PLANNED.length + 30) + ' (installment 1 ke baaki ' + PLANNED.length + ' + installment 2 ke 30)'));
   app.appendChild(h('p', 'muted', 'Ye abhi bane nahi hain. Har ek ke saamne wajah likhi hai.'));
   PLANNED.forEach(p => {
     const row = h('div', 'tick');
