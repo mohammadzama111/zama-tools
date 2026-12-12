@@ -89,7 +89,6 @@ canvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);di
   <a href="#/log" data-t="log">Log</a>
 </nav>
 <script>
-/* Zama Tools - core helpers, registry, router */
 const $ = (s, r = document) => r.querySelector(s);
 function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function store(key, def) { try { const v = localStorage.getItem('zt.' + key); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
@@ -145,9 +144,6 @@ function captionSet(text, channel) {
   const pinned = (sents[0] || hook).slice(0, 120) + '\n\nSawal ho to comment me likhiye, jawab zaroor milega.';
   return { caption, desc, tagList, pinned, hook, hashtags };
 }
-
-
-/* ---------- tool 1: title + thumbnail ---------- */
 const HOOKS = [
   k => k + ' - jo har Shia ko pata hona chahiye',
   k => 'Kya aap jaante hain ' + k + '?',
@@ -190,7 +186,6 @@ function drawThumb(cv, big, channel, sub) {
   const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#06231a'); g.addColorStop(1, '#0e4030');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(232,192,106,.35)'; ctx.lineWidth = 8; ctx.strokeRect(28, 28, W - 56, H - 56);
-  // dome + minarets
   const glow = ctx.createRadialGradient(W * .8, H * .5, 20, W * .8, H * .5, 330);
   glow.addColorStop(0, 'rgba(232,192,106,.16)'); glow.addColorStop(1, 'rgba(232,192,106,0)');
   ctx.fillStyle = glow; ctx.fillRect(W * .4, 0, W * .6, H);
@@ -200,10 +195,8 @@ function drawThumb(cv, big, channel, sub) {
   ctx.beginPath(); ctx.arc(W * .8 - 145, H * .34, 11, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(W * .8 + 145, H * .34, 11, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(W * .8, H * .17, 12, 0, Math.PI * 2); ctx.fill();
-  // moon
   ctx.fillStyle = 'rgba(232,192,106,.9)'; ctx.beginPath(); ctx.arc(W * .9, H * .16, 34, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#0b2b21'; ctx.beginPath(); ctx.arc(W * .9 - 16, H * .16 - 8, 30, 0, Math.PI * 2); ctx.fill();
-  // big text
   let size = 120; ctx.textBaseline = 'top';
   let lines;
   do { ctx.font = '800 ' + size + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; lines = wrapLines(ctx, big.toUpperCase(), W * .66, 3); size -= 6; } while (size > 40 && lines.length * size * 1.1 > H * .58);
@@ -211,9 +204,7 @@ function drawThumb(cv, big, channel, sub) {
   let y = H * .30 - (lines.length * size * 1.12) / 2;
   lines.forEach(l => { ctx.fillText(l, 70, y); y += size * 1.12; });
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  // underline
   ctx.fillStyle = '#e8c06a'; ctx.fillRect(74, y + 10, Math.min(W * .5, 420), 10);
-  // channel
   ctx.font = '600 34px system-ui,sans-serif'; ctx.fillStyle = '#e8c06a'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(channel, 74, H - 74);
   if (sub) { ctx.font = '500 26px system-ui,sans-serif'; ctx.fillStyle = 'rgba(238,245,241,.75)'; const tw = ctx.measureText(channel).width; ctx.fillText(sub, 74 + tw + 18, H - 74); }
@@ -248,7 +239,6 @@ reg('video', 'Video kit', 'Building tools', 'tool', 'Title ideas, thumbnail PNG,
       li.appendChild(ul);
       out.appendChild(h('ul', 'list')).appendChild(li);
     });
-    // thumbnail
     const words2 = topicText.split(/\s+/).filter(w => w.length > 2).slice(0, 3).map(titleCase);
     const big = words2.join(' ') || k;
     const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
@@ -272,11 +262,8 @@ reg('video', 'Video kit', 'Building tools', 'tool', 'Title ideas, thumbnail PNG,
     out.appendChild(box('Pinned comment', cs.pinned));
   };
 });
-
 </script>
 <script>
-/* Zama Tools - building tools: book kit, chapter notes, game report */
-/* ---------- Book kit ---------- */
 const CATS = ['Darsi', 'Ahkam', 'Tareekh', 'Aqaid', 'Quran', 'Duas', 'Majlis', 'Other'];
 function drawCover(cv, o) {
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -284,16 +271,13 @@ function drawCover(cv, o) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(232,192,106,.55)'; ctx.lineWidth = 6; ctx.strokeRect(40, 40, W - 80, H - 80);
   ctx.strokeStyle = 'rgba(232,192,106,.25)'; ctx.lineWidth = 2; ctx.strokeRect(60, 60, W - 120, H - 120);
-  // dome
   ctx.fillStyle = 'rgba(232,192,106,.14)';
   ctx.beginPath(); ctx.arc(W / 2, H * .30, 130, Math.PI, 0); ctx.lineTo(W / 2 + 130, H * .40); ctx.lineTo(W / 2 - 130, H * .40); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.arc(W / 2, H * .30 - 130, 16, 0, Math.PI * 2); ctx.fill();
-  // category pill
   ctx.fillStyle = 'rgba(232,192,106,.16)'; ctx.strokeStyle = 'rgba(232,192,106,.6)'; ctx.lineWidth = 2;
   ctx.font = '600 34px system-ui,sans-serif'; const cw = ctx.measureText(o.cat).width + 60;
   ctx.beginPath(); ctx.roundRect(W / 2 - cw / 2, H * .45, cw, 62, 31); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#e8c06a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.cat, W / 2, H * .45 + 33);
-  // title
   ctx.textBaseline = 'top'; ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12;
   let size = 86; let lines;
   do { ctx.font = '800 ' + size + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; lines = wrapLines(ctx, o.title, W - 220, 4); size -= 6; } while (size > 34 && lines.length * size * 1.18 > H * .30);
@@ -303,7 +287,6 @@ function drawCover(cv, o) {
   ctx.font = '500 40px system-ui,sans-serif'; ctx.fillStyle = 'rgba(238,245,241,.9)';
   ctx.fillText(o.author || '', W / 2, y + 18);
   if (o.pages) { ctx.font = '400 32px system-ui,sans-serif'; ctx.fillStyle = 'rgba(232,192,106,.85)'; ctx.fillText(o.pages + ' pages \u00b7 ' + o.lang, W / 2, y + 74); }
-  // footer
   ctx.fillStyle = 'rgba(232,192,106,.9)'; ctx.fillRect(W / 2 - 160, H - 190, 320, 3);
   ctx.font = '700 40px system-ui,sans-serif'; ctx.fillStyle = '#e8c06a'; ctx.fillText('HUSAINI LIBRARY', W / 2, H - 155);
   ctx.font = '400 28px system-ui,sans-serif'; ctx.fillStyle = 'rgba(238,245,241,.6)'; ctx.fillText('zama-shai-book-library.edgeone.app', W / 2, H - 105);
@@ -330,14 +313,12 @@ reg('book', 'Book kit', 'Building tools', 'tool', 'Book ki details, cover image 
     out.appendChild(box('Description', desc));
     out.appendChild(box('Keywords / tags', kws));
     out.appendChild(box('File name', fname));
-    // cover
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1440;
     drawCover(cv, o);
     const wrap = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', 'Cover (1080x1440)'));
     const dl = h('button', 'btn sm', 'Download PNG'); dl.type = 'button';
     dl.onclick = () => cv.toBlob(b => download(b, 'cover-' + slug(o.title) + '.png'), 'image/png');
     hd.appendChild(dl); wrap.appendChild(hd); wrap.appendChild(cv); out.appendChild(wrap);
-    // findability
     const checks = [];
     const add = (ok, txt) => checks.push({ ok, txt });
     add(/\u0600-[\u06ff]/.test(o.title), 'Title me Urdu script hai (Urdu search ke liye zaroori)');
@@ -362,8 +343,6 @@ reg('book', 'Book kit', 'Building tools', 'tool', 'Book ki details, cover image 
     fw.appendChild(links); out.appendChild(fw);
   };
 });
-
-/* ---------- Chapter to notes ---------- */
 reg('notes', 'Chapter se notes', 'Building tools', 'tool', 'Chapter paste karo - short notes, words aur sawal ban jayenge.', box2 => {
   box2.appendChild(h('h2', '', 'Chapter se notes'));
   const subj = sel(['Math', 'Science', 'English', 'Hindi', 'Social Science', 'Other']);
@@ -404,8 +383,6 @@ reg('notes', 'Chapter se notes', 'Building tools', 'tool', 'Chapter paste karo -
     const hist = store('notes', []); hist.unshift({ d: today(), s: subj.value, t: text.slice(0, 60) }); save('notes', hist.slice(0, 6));
   };
 });
-
-/* ---------- Game test report ---------- */
 const AREAS = ['Jump', 'Bike riding', 'HUD / buttons', 'Controls', 'Traffic / cars', 'NPC', 'Sound', 'Loading speed', 'Save / login'];
 reg('report', 'Game test report', 'Building tools', 'tool', 'Test ke baad saaf report - kya theek, kya kharab, kya fix karna hai.', box2 => {
   box2.appendChild(h('h2', '', 'Game test report'));
@@ -472,16 +449,12 @@ reg('report', 'Game test report', 'Building tools', 'tool', 'Test ke baad saaf r
     }
   };
 });
-
 </script>
 <script>
-/* Zama Tools - automating: upload planner, site watcher, exam plan */
 function pad(n) { return String(n).padStart(2, '0'); }
 function ds(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function addDays(d, n) { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
 function niceDate(s) { const d = new Date(s + 'T00:00:00'); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
-
-/* ---------- Upload planner ---------- */
 reg('planner', 'Upload planner', 'Automating work', 'software', 'Ready videos ki list do - kaunsi video kis din kis waqt jayegi, aaj kya due hai.', box2 => {
   box2.appendChild(h('h2', '', 'Upload planner'));
   const ch = sel(['Ahkam Seekho', 'Islam Ki Tareekh', 'Dono channels']);
@@ -533,8 +506,6 @@ reg('planner', 'Upload planner', 'Automating work', 'software', 'Ready videos ki
   };
   renderPlan();
 });
-
-/* ---------- Site watcher ---------- */
 const DEFAULT_SITES = [
   { n: 'Husaini Library (EdgeOne)', u: 'https://zama-shai-book-library.edgeone.app/' },
   { n: 'Husaini Library (Vercel)', u: 'https://zama-shia-book-library.vercel.app/' },
@@ -587,8 +558,6 @@ reg('watcher', 'Site watcher', 'Automating work', 'system', 'Aapki saari website
   };
   render();
 });
-
-/* ---------- Exam plan ---------- */
 reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - roz ka portion khud ban jayega, aaj ka kaam saaf dikhega.', box2 => {
   box2.appendChild(h('h2', '', 'Exam plan'));
   const ex = inp('', 'date');
@@ -644,10 +613,8 @@ reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - ro
   };
   render();
 });
-
 </script>
 <script>
-/* Zama Tools - managing: work dashboard, library queue, message library */
 const DASH = [
   { n: 'Husaini Library', u: 'https://zama-shai-book-library.edgeone.app/', s: 'Live', note: '1,320 Urdu Shia kitabein - roz 50-100 books add' },
   { n: 'Husaini Library (Vercel copy)', u: 'https://zama-shia-book-library.vercel.app/', s: 'Live', note: 'Dono copy ek jaisi rakhni hai' },
@@ -663,7 +630,6 @@ const DASH = [
   { n: 'Bio site', u: 'https://mohammadzama111.github.io/', s: 'Live', note: 'Google per naam search ke liye' },
   { n: '@themoralstory_ai', u: 'https://www.instagram.com/themoralstory_ai/', s: 'Paused', note: 'Moral story page - abhi ruka hua' }
 ];
-/* ---------- Library queue ---------- */
 reg('queue', 'Library queue', 'Managing work', 'software', 'Roz ke 50 books ka hisaab - kaunsi upload hui, kaunsi baaki, category wise.', box2 => {
   box2.appendChild(h('h2', '', 'Library queue'));
   const out = h('div', 'out'); box2.appendChild(out);
@@ -722,8 +688,6 @@ reg('queue', 'Library queue', 'Managing work', 'software', 'Roz ke 50 books ka h
   ti.addEventListener('keydown', e => { if (e.key === 'Enter') ad.click(); });
   render();
 });
-
-/* ---------- Message library ---------- */
 const MSGS = [
   { t: 'Library invite', b: 'Assalamu alaikum {naam},\n\nHusaini Library per 1,300+ Urdu Shia kitaabein muft milti hain - darsi, ahkam, tareekh, sab.\n\nLink: https://zama-shai-book-library.edgeone.app/\n\nPadhein, download karein aur dua me yaad rakhein.' },
   { t: 'Book request ka jawab', b: '{naam} bhai, aapki kitab "{}" library per daal di gayi hai. Search me naam likh kar dekh lein. Koi aur kitab chahiye ho to bata dein.' },
@@ -758,10 +722,8 @@ reg('msgs', 'Message library', 'Managing work', 'tool', 'Baar baar bhejne wale W
   box2.appendChild(h('h3', '', 'Naya message')); box2.appendChild(field('Naam', nw)); box2.appendChild(field('Message', nb)); box2.appendChild(ad);
   render();
 });
-
 </script>
 <script>
-/* Zama Tools - the daily brief (system) */
 function briefItems() {
   const plan = store('plan', null), exam = store('examPlan', null), q = store('queue', null), sites = store('siteResults', {});
   const items = [];
@@ -798,15 +760,12 @@ reg('brief', 'Daily brief', 'Managing work', 'system', 'Aaj ka poora kaam ek jag
   render();
   box2.appendChild(h('p', 'muted', 'Ye brief har baar apne aap banta hai jab aap dashboard ya ye page kholte ho.'));
 });
-
 </script>
 <script>
-/* Zama OS - batch automations (each one runs a whole job, no keys) */
 const AUTOS = [];
 function auto(id, name, desc, run) { AUTOS.push({ id, name, desc, run }); }
 function lines(v) { return String(v).split('\n').map(s => s.trim()).filter(Boolean); }
 function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff\u0900-\u097f]+/g, ' ').trim(); }
-
 auto('names', 'Book file names', 'Titles ki list do - har book ka saaf file name ban jayega (category--title--author.pdf).', v => {
   return lines(v).map(l => {
     const p = l.split('|').map(x => x.trim());
@@ -820,7 +779,6 @@ function sim(a, b) {
   let common = 0; a.forEach(w => { if (b.has(w)) common++; });
   const j = common / Math.max(1, a.size + b.size - common);
   if (j >= 0.6) return j;
-  // same words, one side has extra words (jild 1, part 2 etc.)
   const small = a.size <= b.size ? a : b, big = a.size <= b.size ? b : a;
   let all = true; small.forEach(w => { if (!big.has(w)) all = false; });
   return all && small.size >= 2 ? 0.75 : j;
@@ -870,7 +828,6 @@ auto('digest', 'Daily digest', 'Aaj ka poora hisaab ek message me - upload, padh
     (b.length ? b.map(x => (x.ok ? '\u2713 ' : '\u2022 ') + x.k + ': ' + x.v).join('\n') : 'Koi plan set nahi hai.') +
     '\n\nAaj ke changes:\n' + (l.length ? l.map(e => '- ' + e.x).join('\n') : '- kuch nahi');
 });
-
 function renderAuto(app, id) {
   const a = AUTOS.find(x => x.id === id);
   if (!a) { location.hash = '#/automate'; return; }
@@ -907,11 +864,8 @@ function renderAutoList(app) {
   AUTOS.forEach(a => { const c = h('a', 'card'); c.href = '#/auto/' + a.id; c.appendChild(h('b', '', a.name)); c.appendChild(h('span', '', a.desc)); c.appendChild(h('i', 'pill', 'automation')); grid.appendChild(c); });
   app.appendChild(grid);
 }
-
 </script>
 <script>
-/* Zama OS - automations installment 1 implementations (#1-#30 that need no backend) */
-/* ---- #1 PDF preflight (file input) ---- */
 auto('pdf-preflight', 'PDF preflight', 'PDF files chuno - size, %PDF header, EOF aur page count ka andaza. OCR/text layer check nahi karta.', async (v, files) => {
   const out = [];
   const list = files && files.length ? Array.from(files) : [];
@@ -940,7 +894,6 @@ auto('pdf-preflight', 'PDF preflight', 'PDF files chuno - size, %PDF header, EOF
   return out.join('\n');
 });
 AUTOS[AUTOS.length-1].file='pdf';
-/* ---- #2 category suggest ---- */
 const CATS_RULES = [
   ['Darsi', ['nahw', 'sarf', 'mantiq', 'falsafa', 'hikmat', 'usul', 'fiqh', 'tabsirat', 'hidayat', 'sharh', 'taleem', 'darsi', 'qawaid']],
   ['Ahkam', ['namaz', 'roza', 'wuzu', 'hajj', 'zakat', 'khums', 'tawzeeh', 'masail', 'ahkam', 'fatwa', 'istifta']],
@@ -962,7 +915,6 @@ auto('category-suggest', 'Category suggest', 'Title aur author do - sahi section
     return l + '\n   -> ' + best + ' (' + conf + (hits.length ? ': ' + hits.join(', ') : '') + ')';
   }).join('\n\n');
 });
-/* ---- #3 book post draft ---- */
 auto('post-draft', 'Book post draft', 'Title|Author|Category|Link - WhatsApp/Instagram post ka draft.', v => {
   return lines(v).map(l => {
     const p = l.split('|').map(x => x.trim());
@@ -970,14 +922,12 @@ auto('post-draft', 'Book post draft', 'Title|Author|Category|Link - WhatsApp/Ins
     return 'Assalamu alaikum,\n\nNayi kitab library per: ' + t + (a ? ' - ' + a : '') + (c ? '\nSection: ' + c : '') + '\n\nMuft padhein aur download karein' + (link ? ': ' + link : '') + '\n\nHusaini Library - 1,320+ Urdu Shia kitaabein.\n#husainilibrary #shiabooks #' + (c ? c.toLowerCase().replace(/\s+/g, '') : 'islamicbooks');
   }).join('\n\n---\n\n');
 });
-/* ---- #4 curriculum gaps ---- */
 auto('curriculum-gaps', 'Curriculum gaps', 'Pehle "chahiye" list, ek khaali line, phir "maujood" list - missing titles mil jayenge.', v => {
   const parts = String(v).split(/\n\s*\n/);
   const want = lines(parts[0] || ''), have = lines(parts[1] || '').map(norm);
   const missing = want.filter(w => { const n = norm(w); return !have.some(h => h === n || h.includes(n) || n.includes(h)); });
   return 'Chahiye: ' + want.length + '\nMaujood: ' + (parts[1] ? lines(parts[1]).length : 0) + '\nMissing: ' + missing.length + '\n\n' + (missing.length ? missing.map((m, i) => (i + 1) + '. ' + m).join('\n') : 'Kuch missing nahi.');
 });
-/* ---- #5 topic repeat ---- */
 auto('topic-repeat', 'Topic repeat check', 'Pehli line naya topic, uske baad purane topics - sabse milta topic aur % milega.', v => {
   const all = lines(v); if (all.length < 2) return 'Kam se kam 2 lines chahiye (naya topic + ek purana).';
   const a = toks(all[0]); const res = [];
@@ -987,7 +937,6 @@ auto('topic-repeat', 'Topic repeat check', 'Pehli line naya topic, uske baad pur
   return 'Naya: ' + all[0] + '\n\nSabse milte purane:\n' + top.map(r => '- ' + Math.round(r.s * 100) + '%  ' + r.t).join('\n') +
     '\n\n' + (top[0] && top[0].s >= 0.6 ? 'DHYAN DO: 60% se zyada milta hai - topic badlo ya naya angle do.' : 'Theek hai: koi purana topic 60% se zyada match nahi karta.');
 });
-/* ---- #6 hook verdict ---- */
 auto('hook-verdict', 'Hook verdict', 'Script do - pehle 3 second ki line aur strong/weak verdict.', v => {
   const t = String(v).replace(/\s+/g, ' ').trim();
   const words = t.split(' ');
@@ -1004,7 +953,6 @@ auto('hook-verdict', 'Hook verdict', 'Script do - pehle 3 second ki line aur str
   if (/^(assalam|aaj|is video|hamare)/i.test(first)) notes.push('Formal opening - hook nahi banti');
   return 'Hook (pehle 3 second):\n"' + first + '"\n\nScore: ' + Math.min(100, score) + '/100\nPoora script ~' + secs + ' second (2.6 words/second par)\n\n' + notes.map(n => '- ' + n).join('\n') + '\n\nBehtar shuruaat: ek sawal ya ek ghalat-fehmi, phir "is video me".';
 });
-/* ---- #7 scene timing ---- */
 auto('scene-timing', 'Scene timing table', 'Har line ek scene. Total seconds do - har scene ke seconds mil jayenge.', v => {
   const all = lines(v);
   let total = 0; const scenes = [];
@@ -1015,7 +963,6 @@ auto('scene-timing', 'Scene timing table', 'Har line ek scene. Total seconds do 
   let acc = 0;
   return scenes.map((s, i) => { const d = Math.round(secs[i] * factor); const start = acc; acc += d; return String(i + 1).padStart(2) + '. ' + String(start).padStart(3) + 's - ' + String(acc).padStart(3) + 's (' + d + 's)  ' + s.slice(0, 60); }).join('\n') + '\n\nTotal: ' + acc + 's' + (total ? ' (target ' + total + 's)' : '');
 });
-/* ---- #8 regression compare ---- */
 auto('regression-compare', 'Regression compare', 'Do test reports paste karo (khaali line se alag) - naye fail hue areas.', v => {
   const parts = String(v).split(/\n\s*\n/);
   const get = t => lines(t || '').map(l => { const m = l.match(/([^:]+):\s*(pass|fail)/i); return m ? { a: m[1].trim(), s: m[2].toLowerCase() } : null; }).filter(Boolean);
@@ -1026,7 +973,6 @@ auto('regression-compare', 'Regression compare', 'Do test reports paste karo (kh
   return 'Pehle: ' + before.length + ' areas, ab: ' + after.length + '\n\nNAYE FAIL (' + regress.length + '):\n' + (regress.length ? regress.map(r => '- ' + r.a).join('\n') : '- kuch nahi') +
     '\n\nTheek hue (' + fixed.length + '):\n' + (fixed.length ? fixed.map(r => '- ' + r.a).join('\n') : '- kuch nahi');
 });
-/* ---- #9 weak topics ---- */
 auto('weak-topics', 'Weak topic ranking', 'Har line: topic | sahi | galat - topic wise galti ka % .', v => {
   const agg = {};
   lines(v).forEach(l => {
@@ -1037,7 +983,6 @@ auto('weak-topics', 'Weak topic ranking', 'Har line: topic | sahi | galat - topi
   const rows = Object.keys(agg).map(t => ({ t, ...agg[t], p: Math.round(agg[t].bad / Math.max(1, agg[t].ok + agg[t].bad) * 100) })).sort((a, b) => b.p - a.p);
   return rows.map(r => r.p + '% galat  ' + r.t + '  (' + r.bad + ' galat / ' + (r.ok + r.bad) + ')').join('\n') + '\n\nSabse pehle ise padho: ' + (rows[0] ? rows[0].t : '-');
 });
-/* ---- #10 paper time plan ---- */
 auto('paper-time-plan', 'Paper time plan', 'Har line: section | marks. Aakhri line: total minutes.', v => {
   const all = lines(v); let total = 180; const secs = [];
   all.forEach(l => { const m = l.match(/^(.+?)\|\s*(\d+)\s*$/); if (m) { if (/total|minutes|min/i.test(m[1])) total = parseInt(m[2], 10); else secs.push({ n: m[1].trim(), mk: parseInt(m[2], 10) }); } });
@@ -1046,7 +991,6 @@ auto('paper-time-plan', 'Paper time plan', 'Har line: section | marks. Aakhri li
   const rows = secs.map(s => { const m = Math.round(total * s.mk / sumM); const start = acc; acc += m; return s.n + ': ' + m + ' min (' + start + '-' + acc + ' min) - ' + s.mk + ' marks'; });
   return rows.join('\n') + '\n\nTotal: ' + acc + ' min' + (acc !== total ? ' (target ' + total + ')' : '') + '\nTip: aakhri 10 min revision ke liye rakho.';
 });
-/* ---- #11 secret scan ---- */
 auto('secret-scan', 'Secret scan', 'File ka text paste karo - shak wali lines, value redacted.', v => {
   const pats = [/api[_-]?key/i, /secret/i, /token/i, /password/i, /passwd/i, /-----BEGIN [A-Z ]*PRIVATE KEY/, /sk-[A-Za-z0-9]{16,}/, /AKIA[0-9A-Z]{16}/, /ghp_[A-Za-z0-9]{20,}/, /xox[bap]-/];
   const out = [];
@@ -1058,14 +1002,12 @@ auto('secret-scan', 'Secret scan', 'File ka text paste karo - shak wali lines, v
   });
   return out.length ? out.join('\n') + '\n\n' + out.length + ' line shak wali. Value kahin copy mat karo; key badal do aur repo se hata do.' : 'Koi shak wali line nahi mili (' + lines(v).length + ' lines check ki).';
 });
-/* ---- #12 env example ---- */
 auto('env-example', 'Env example', '.env paste karo - .env.example mil jayega, values khaali.', v => {
   return lines(v).map(l => {
     const m = l.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/);
     return m ? m[1] + '=' : null;
   }).filter(Boolean).join('\n') + '\n\n# values khaali hain - asli .env kabhi commit mat karo.';
 });
-/* ---- #13 duplicate CSS ---- */
 auto('dup-css', 'Duplicate CSS', 'Stylesheet paste karo - ek se zyada baar likhe selectors.', v => {
   const txt = String(v).replace(/\/\*[\s\S]*?\*\//g, '');
   const counts = {};
@@ -1075,7 +1017,6 @@ auto('dup-css', 'Duplicate CSS', 'Stylesheet paste karo - ek se zyada baar likhe
   const dups = Object.keys(counts).filter(k => counts[k] > 1);
   return dups.length ? dups.map(d => counts[d] + 'x  ' + d).join('\n') + '\n\n' + dups.length + ' selector duplicate.' : 'Koi duplicate selector nahi mila.';
 });
-/* ---- #14 config validate ---- */
 auto('config-validate', 'Config validate', 'JSON paste karo - error aur line number.', v => {
   try { const o = JSON.parse(v); return 'JSON theek hai.\nTop-level: ' + (Array.isArray(o) ? 'array, ' + o.length + ' items' : typeof o) + (o && !Array.isArray(o) ? '\nKeys: ' + Object.keys(o).join(', ') : ''); }
   catch (e) {
@@ -1085,7 +1026,6 @@ auto('config-validate', 'Config validate', 'JSON paste karo - error aur line num
     return 'JSON GALAT hai: ' + e.message + (where ? '\nJagah: ' + where : '');
   }
 });
-/* ---- #15 unused functions ---- */
 auto('unused-functions', 'Unused functions', 'Ek JS file paste karo - jo functions kahin call nahi hote.', v => {
   const txt = String(v);
   const defs = [];
@@ -1096,13 +1036,11 @@ auto('unused-functions', 'Unused functions', 'Ek JS file paste karo - jo functio
   const unused = defs.filter(n => (txt.match(new RegExp('\\b' + n.replace(/\$/g, '\\$') + '\\b', 'g')) || []).length < 2);
   return 'Functions mile: ' + defs.length + '\nKahin call nahi hote (' + unused.length + '):\n' + (unused.length ? unused.map(u => '- ' + u).join('\n') : '- kuch nahi') + '\n\nNote: sirf is file ke andar dekha gaya hai; doosri files se call ho sakte hain.';
 });
-/* ---- #16 section zero ---- */
 auto('section-zero', 'Section zero alert', 'Section | count lines - jahan 0 hai unki alert line.', v => {
   const zero = [], ok = [];
   lines(v).forEach(l => { const p = l.split('|').map(x => x.trim()); const n = parseInt(p[1], 10); (n === 0 ? zero : ok).push(p[0] + ': ' + (isNaN(n) ? '?' : n)); });
   return (zero.length ? 'ALERT - ye sections khaali hain:\n' + zero.map(z => '- ' + z).join('\n') : 'Koi section khaali nahi.') + '\n\nBaaki:\n' + ok.map(o => '- ' + o).join('\n');
 });
-/* ---- #17 weekly report ---- */
 auto('weekly-report', 'Weekly library report', 'Hafte ka upload log (category | title) - section wise count aur gap.', v => {
   const rows = lines(v).map(l => l.split('|').map(x => x.trim())).filter(p => p.length >= 2);
   const by = {}; rows.forEach(p => { by[p[0]] = (by[p[0]] || 0) + 1; });
@@ -1111,11 +1049,8 @@ auto('weekly-report', 'Weekly library report', 'Hafte ka upload log (category | 
   return 'Is hafte: ' + total + ' kitabein\n\n' + keys.map(k => by[k] + '  ' + k + '  (' + Math.round(by[k] / Math.max(1, total) * 100) + '%)').join('\n') +
     '\n\nDhyan do: ' + (keys.length ? 'jo section list me hai hi nahi - ' + CATS_RULES.map(c => c[0]).filter(c => !by[c]).join(', ') : 'log khali hai');
 });
-
 </script>
 <script>
-/* Zama OS - automations installment 2 (#14, #18, #20, #30) */
-/* ---- #18 build changelog ---- */
 auto('changelog', 'Build changelog', 'Commit lines paste karo - user ke liye saaf changelog.', v => {
   const rows = lines(v).map(l => l.replace(/^\s*[-*]\s*/, ''));
   const buckets = { 'Naya': [], 'Theek kiya': [], 'Tez kiya': [], 'Baaki': [] };
@@ -1133,7 +1068,6 @@ auto('changelog', 'Build changelog', 'Commit lines paste karo - user ke liye saa
   Object.keys(buckets).forEach(k => { if (buckets[k].length) out += k + ':\n' + buckets[k].slice(0, 6).map(x => '- ' + x).join('\n') + '\n\n'; });
   return (out.trim() || 'Kuch commits nahi mile.') + '\n\nTotal commits: ' + rows.length;
 });
-/* ---- #20 formula extract ---- */
 auto('formula-extract', 'Formula extract', 'Chapter text paste karo - formulas aur unke symbol.', v => {
   const rows = lines(v);
   const forms = rows.filter(l => /=|\u2248|\u2264|\u2265|\u00b1|\u221a|\u222b/.test(l) && l.length < 160);
@@ -1144,7 +1078,6 @@ auto('formula-extract', 'Formula extract', 'Chapter text paste karo - formulas a
   return (forms.length ? 'Formulas (' + forms.length + '):\n' + forms.map((f, i) => (i + 1) + '. ' + f).join('\n') : 'Koi formula line nahi mili.') +
     '\n\nSymbols jo baar baar aaye:\n' + (top.length ? top.join(', ') : '-') + '\n\nHar symbol ka matlab apni book se likh lo.';
 });
-/* ---- #14 source gap ---- */
 auto('source-gap', 'Source gap', 'Script paste karo - woh jumle jinke saamne koi source nahi.', v => {
   const sents = sentences(v);
   const cited = /\b\d{1,3}\s*:\s*\d{1,3}\b|surah|ayat|quran|hadees|nahj|tawzeeh|bihar|kafi|man la|sistani|majlisi|kulaini|saduq|tusi/i;
@@ -1153,7 +1086,6 @@ auto('source-gap', 'Source gap', 'Script paste karo - woh jumle jinke saamne koi
     ? 'Source ke bina claims (' + gaps.length + '):\n' + gaps.map((g, i) => (i + 1) + '. ' + g).join('\n') + '\n\nHar jumle ke saamne Quran ki ayat, hadees ya kitab ka hawala daalo.'
     : 'Har claim ke saamne source lagta hai (' + sents.length + ' jumle check kiye).';
 });
-/* ---- #30 backup age (file input) ---- */
 auto('backup-age', 'Backup age check', 'Backup folder se files chuno - kaunsa project 7 din se backup ke bina hai.', async (v, files) => {
   const list = files && files.length ? Array.from(files) : [];
   if (!list.length) return 'Koi file nahi chuni. Backup folder se files select karo.';
@@ -1169,12 +1101,9 @@ auto('backup-age', 'Backup age check', 'Backup folder se files chuno - kaunsa pr
   return rows.map(r => (r.age > 7 ? 'PURANA  ' : 'OK      ') + r.p + ': ' + r.age + ' din purana (' + r.name + ')').join('\n') +
     '\n\n' + rows.filter(r => r.age > 7).length + ' project 7 din se zyada purane backup par hain.';
 });
-
 AUTOS[AUTOS.length-1].file = true; // backup-age uses a plain file picker
-
 </script>
 <script>
-/* Zama OS - AI-shaped features that work today with rules, ready for a model later */
 auto('explain-report', 'Test report samjhao', 'Test report paste karo - aasan bhasha me: kya fail hua, kitna serious, pehle kya theek karo. Jo line samajh na aaye, woh alag dikhegi.', v => {
   const t = String(v);
   const FAILW = /^(fail|failed|fail\.|not ok|no|kharab|x|✗|❌)$/i;
@@ -1191,23 +1120,18 @@ auto('explain-report', 'Test report samjhao', 'Test report paste karo - aasan bh
   };
   t.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
     let m, hit = false;
-    // "name: FAIL"  |  "name - fail"  |  "name = fail"
     if ((m = line.match(/^[-*•]?\s*(.+?)\s*[:=\-–—]\s*(fail(?:ed)?|pass(?:ed)?|ok|not ok|no|yes|kharab|theek|✓|✗|✅|❌)\b\.?$/i))) {
       add(m[1], FAILW.test(m[2]) ? 'fail' : 'pass'); hit = true;
     }
-    // "FAIL: name"  |  "✗ name"
     if (!hit && (m = line.match(/^[-*•]?\s*(fail(?:ed)?|pass(?:ed)?|ok|not ok|✓|✗|✅|❌)\s*[:=\-–]\s*(.+)$/i))) {
       add(m[2], FAILW.test(m[1]) ? 'fail' : 'pass'); hit = true;
     }
-    // "[High] name" / "[Medium] name" -> a bug line, counts as fail
     if (!hit && (m = line.match(/^\s*(\d+[.)])?\s*\[(high|medium|low)\]\s*(.+)$/i))) {
       add(m[3], 'fail'); hit = true;
     }
-    // "name ✓" / "name ✗" (symbol at the end)
     if (!hit && (m = line.match(/^[-*•]?\s*(.+?)\s*([✓✅✗❌])$/))) {
       add(m[1], /[✓✅]/.test(m[2]) ? 'pass' : 'fail'); hit = true;
     }
-    // "1. name ... FAIL" anywhere
     if (!hit && /\b(fail(?:ed)?|✗|❌)\b/i.test(line)) {
       add(line.replace(/\b(fail(?:ed)?|✗|❌)\b/gi, '').replace(/^\d+[.)]\s*/, ''), 'fail'); hit = true;
     }
@@ -1251,7 +1175,6 @@ auto('explain-report', 'Test report samjhao', 'Test report paste karo - aasan bh
   L.push('Yaad rakho: ye raay rule se bani hai (report ke shabd padh kar), AI model se nahi.');
   return L.join('\n');
 });
-
 auto('site-plan', 'App ya site ka plan', 'Kya banana hai batao - kaunse page, kaunse section, kaunsi files aur pehle hafte ka kaam.', v => {
   const idea = String(v).trim();
   const t = idea.toLowerCase();
@@ -1275,10 +1198,8 @@ auto('site-plan', 'App ya site ka plan', 'Kya banana hai batao - kaunse page, ka
     'Pehla hafta:\n' + week.join('\n') + '\n\n' +
     'Isse aage: Zama OS ke "App aur website banane me madad" wale tools (colour palette, meta tags, deploy checklist) ek ek karke chalao.';
 });
-
 </script>
 <script>
-/* Zama OS - batch 5 automations (rules, no keys, no network) */
 auto('quote-total', 'Quote total', 'Item | qty | rate lines do - har line ka total, poora total, 50% advance aur baaki nikal kar dikhega.', v => {
   const L = ['Quote:'], bad = [];
   let total = 0, n = 0;
@@ -1299,7 +1220,6 @@ auto('quote-total', 'Quote total', 'Item | qty | rate lines do - har line ka tot
   L.push('Yaad rakho: ye hisaab rule se laga hai, AI se nahi. Paisa bhejne se pehle khud ek baar jaanch lo.');
   return L.join('\n');
 });
-
 auto('placeholder-check', 'Placeholder check', 'Message paste karo - {naam} jaise chhoote hue placeholder pakad kar dikhega, bhejne se pehle.', v => {
   const t = String(v), found = {}, order = [];
   const re = /\{\{?\s*([^{}\n]{1,30}?)\s*\}?\}|\$\{\s*([^}\n]{1,30}?)\s*\}|\[([A-Za-z][^\]\n]{1,30})\]|<([A-Za-z][^>\n]{1,30})>/g;
@@ -1321,7 +1241,6 @@ auto('placeholder-check', 'Placeholder check', 'Message paste karo - {naam} jais
   L.push('Yaad rakho: ye rule se chala hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('meta-length', 'Meta description length', 'Ek line me ek description do - 155 se lambi, khaali, ya theek - sab list ho jayegi.', v => {
   const L = ['Meta description check:'], bad = [];
   let ok = 0;
@@ -1340,7 +1259,6 @@ auto('meta-length', 'Meta description length', 'Ek line me ek description do - 1
   L.push('Yaad rakho: 155 akshar Google ke dikhne wale hisaab se rakha gaya rule hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('csv-columns', 'CSV column check', 'CSV paste karo - jis line me column kam ya zyada hain, woh line number ke saath milegi.', v => {
   const rows = lines(v);
   if (!rows.length) return 'CSV khaali hai. Pehli line header, uske baad data.';
@@ -1361,10 +1279,8 @@ auto('csv-columns', 'CSV column check', 'CSV paste karo - jis line me column kam
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 6 automations (rules, no keys, no network) */
 auto('h1-count', 'H1 count', 'Page ka HTML paste karo - kis page me H1 zero hai ya ek se zyada, line number ke saath.', v => {
   const t = String(v), L = ['H1 count:'], found = [];
   const re = /<h1\b[^>]*>([\s\S]*?)<\/h1>/gi;
@@ -1378,7 +1294,6 @@ auto('h1-count', 'H1 count', 'Page ka HTML paste karo - kis page me H1 zero hai 
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('image-alt', 'Image alt check', 'HTML paste karo - jis img me alt nahi hai ya khaali hai, woh line number ke saath milegi.', v => {
   const t = String(v), L = ['Image alt check:'], bad = [], ok = [];
   const re = /<img\b[^>]*>/gi;
@@ -1401,7 +1316,6 @@ auto('image-alt', 'Image alt check', 'HTML paste karo - jis img me alt nahi hai 
   L.push('Yaad rakho: ye rule se chala hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('todo-age', 'Todo age', 'TODO lines paste karo (date ke saath) - 30 din se purane TODO alag dikh jayenge.', v => {
   const t = String(v), L = ['Todo age:'], old = [], undated = [], fresh = [];
   const now = Date.now(), day = 86400000;
@@ -1426,7 +1340,6 @@ auto('todo-age', 'Todo age', 'TODO lines paste karo (date ke saath) - 30 din se 
   L.push('Yaad rakho: date rule se gini hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('mistake-types', 'Mistake types', 'Galat sawalon ki list do - har topic me kitni galtiyan hui, sabse kamzor pehle.', v => {
   const L = ['Mistake types:'], map = {};
   lines(v).forEach(l => {
@@ -1450,10 +1363,8 @@ auto('mistake-types', 'Mistake types', 'Galat sawalon ki list do - har topic me 
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 7 automations (rules, no keys, no network) */
 auto('import-path-check', 'Import path check', 'JS ka code paste karo - imports ki list, duplicate aur shak wale path alag dikhenge.', v => {
   const t = String(v), L = ['Import path check:'], rel = [], bare = [];
   const re = /(?:import\s[^'"]*from\s*|import\s*|require\s*\(\s*)['"]([^'"]+)['"]/g;
@@ -1473,7 +1384,6 @@ auto('import-path-check', 'Import path check', 'JS ka code paste karo - imports 
   L.push('Yaad rakho: ye rule se chala hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('license-header', 'License header', 'Files ek ke baad ek paste karo (har file "===" line se alag) - jis file me license header nahi, woh milegi.', v => {
   const t = String(v), L = ['License header:'], blocks = t.split(/^\s*={3,}\s*$/m), bad = [];
   let ok = 0;
@@ -1489,7 +1399,6 @@ auto('license-header', 'License header', 'Files ek ke baad ek paste karo (har fi
   L.push('Yaad rakho: ye pehli 4 line me shabd dhoondhta hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('uptime-digest', 'Uptime digest', 'Check history paste karo (line me time aur up/down) - kitni der down tha aur kab, hisaab ban jayega.', v => {
   const t = String(v), L = ['Uptime digest:'], events = [];
   lines(t).forEach(l => {
@@ -1512,7 +1421,6 @@ auto('uptime-digest', 'Uptime digest', 'Check history paste karo (line me time a
   L.push('Yaad rakho: ye rule se chala hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('cost-watch', 'Cost watch', 'Mahine ke kharch ki lines do (Naam | rupaye) - total, sabse bada kharch, aur kya free hai kya paid.', v => {
   const L = ['Cost watch:'], items = [], bad = [];
   let total = 0;
@@ -1535,10 +1443,8 @@ auto('cost-watch', 'Cost watch', 'Mahine ke kharch ki lines do (Naam | rupaye) -
   L.push('Yaad rakho: ye sirf aapki di hui lines ka jod hai. Kisi plan ka free limit kitna hai, woh us site par khud dekh lo - yahan koi limit nahi maani gayi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 8 automations (rules, no keys, no network) */
 auto('series-gaps', 'Series gap finder', 'Series ke jild numbers do - kaunse number chhoot gaye, woh list mil jayegi.', v => {
   const t = String(v), L = ['Series gap finder:'], nums = [];
   (t.match(/\d+/g) || []).forEach(n => { const x = parseInt(n, 10); if (x > 0 && x < 1000) nums.push(x); });
@@ -1557,7 +1463,6 @@ auto('series-gaps', 'Series gap finder', 'Series ke jild numbers do - kaunse num
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('syllabus-coverage', 'Syllabus coverage', 'Syllabus ke topic aur jo padh liya, dono do ("===" ke baad padha hua) - bacha hua topic milega.', v => {
   const t = String(v), parts = t.split(/^\s*={3,}\s*$/m);
   const clean = s => lines(s).map(x => x.replace(/^[-*\d.)\s]+/, '').trim().toLowerCase()).filter(Boolean);
@@ -1573,7 +1478,6 @@ auto('syllabus-coverage', 'Syllabus coverage', 'Syllabus ke topic aur jo padh li
   L.push('Yaad rakho: ye naam milane se bana hai, AI se nahi. Naam bilkul alag likhe ho to nahi milega.');
   return L.join('\n');
 });
-
 auto('reading-time', 'Reading time estimate', 'Kitab ke page ya shabd do - kitna waqt lagega, roz ke hisaab se din bhi.', v => {
   const t = String(v), L = ['Reading time:'];
   const pages = (t.match(/(\d+)\s*(page|safhe|safha)/i) || [])[1];
@@ -1592,7 +1496,6 @@ auto('reading-time', 'Reading time estimate', 'Kitab ke page ya shabd do - kitna
   L.push('Yaad rakho: ye andaza rule se hai (150 shabd/mnt), aapki raftaar alag ho sakti hai.');
   return L.join('\n');
 });
-
 auto('citation-check', 'Citation check', 'Kitab ke hawale paste karo - jis line me saal, page ya naam chhoot raha hai, woh milegi.', v => {
   const t = String(v), L = ['Citation check:'], bad = [], ok = [];
   lines(t).forEach((l, i) => {
@@ -1612,10 +1515,8 @@ auto('citation-check', 'Citation check', 'Kitab ke hawale paste karo - jis line 
   L.push('Yaad rakho: ye sirf shak dikhata hai, asli kitab se milana aapka kaam hai. AI se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 9 automations (rules, no keys, no network) */
 auto('caption-length', 'Caption length check', 'Caption paste karo - kitne akshar, kitne hashtag, aur kya limit se zyada hai.', v => {
   const t = String(v), L = ['Caption length check:'];
   const len = t.trim().length, tags = (t.match(/#[^\s#]+/g) || []);
@@ -1630,7 +1531,6 @@ auto('caption-length', 'Caption length check', 'Caption paste karo - kitne aksha
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('hashtag-mix', 'Hashtag mix', 'Hashtag list do - kitne hain, kaunse do baar, aur kaunse bahut aam hain.', v => {
   const t = String(v), L = ['Hashtag mix:'];
   const tags = (t.match(/#[^\s#,]+/g) || []).map(s => s.toLowerCase());
@@ -1648,7 +1548,6 @@ auto('hashtag-mix', 'Hashtag mix', 'Hashtag list do - kitne hain, kaunse do baar
   L.push('Yaad rakho: ye list ginti hai; kaunsa hashtag chalega woh data se pata chalta hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('title-length', 'Title length check', 'Ek line me ek title do - 60 akshar se lambi titles alag dikh jayengi.', v => {
   const L = ['Title length check:'], long = [], ok = [];
   lines(v).forEach((l, i) => {
@@ -1664,7 +1563,6 @@ auto('title-length', 'Title length check', 'Ek line me ek title do - 60 akshar s
   L.push('Yaad rakho: 60 akshar search me dikhne wale hisaab se hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('anchor-text', 'Anchor text check', 'HTML ya markdown ke link do - jis link ka text "click here" jaisa hai ya khaali hai, woh milega.', v => {
   const t = String(v), L = ['Anchor text check:'], bad = [], ok = [];
   let m;
@@ -1689,10 +1587,8 @@ auto('anchor-text', 'Anchor text check', 'HTML ya markdown ke link do - jis link
   L.push('Yaad rakho: ye shabd milane se chala hai, AI se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 10 automations (rules, no keys, no network) */
 auto('deploy-checklist', 'Deploy checklist', 'Project ka naam aur type do - deploy se pehle ke 8 step ki list ban jayegi.', v => {
   const t = String(v).toLowerCase(), L = [];
   const kind = /apk|android|app/.test(t) ? 'app' : (/game/.test(t) ? 'game' : 'site');
@@ -1706,7 +1602,6 @@ auto('deploy-checklist', 'Deploy checklist', 'Project ka naam aur type do - depl
   L.push('Yaad rakho: ye list rule se bani hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('404-text', '404 page text', 'Site ka naam do - 404 page ka text aur do link ka snippet mil jayega.', v => {
   const name = (String(v).split('|')[0] || 'Yahan').trim().slice(0, 40) || 'Yahan';
   const L = ['404 page - ' + name + ':', '', '  Ye page nahi mila.', '  Ho sakta hai link purana ho ya address me galti ho.', '', '  Yahan se aage badho:', '  - Ghar (home page)', '  - Saari cheezein (list page)', '', 'Snippet (copy karo):'];
@@ -1717,7 +1612,6 @@ auto('404-text', '404 page text', 'Site ka naam do - 404 page ka text aur do lin
   L.push('Yaad rakho: ye text rule se bana hai; link apne site ke hisaab se badal lo.');
   return L.join('\n');
 });
-
 auto('script-order-fix', 'Script order fix', 'HTML paste karo - script tags ka order, defer/async aur shak wali jagah dikh jayegi.', v => {
   const t = String(v), L = ['Script order check:'], list = [], probs = [];
   const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
@@ -1743,7 +1637,6 @@ auto('script-order-fix', 'Script order fix', 'HTML paste karo - script tags ka o
   L.push('Yaad rakho: ye tag padh kar chala hai; asli page par chala kar dekhna zaroori hai.');
   return L.join('\n');
 });
-
 auto('error-message-writer', 'Error message writer', 'Error ke case do (code | technical text) - user ke liye aasan message ban jayega.', v => {
   const L = ['Error messages:'], rows = [];
   const map = [
@@ -1767,10 +1660,8 @@ auto('error-message-writer', 'Error message writer', 'Error ke case do (code | t
   L.push('Yaad rakho: ye rule se chuna gaya message hai; asli wajah log me dekho.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 11 automations (rules, no keys, no network) */
 auto('form-fields', 'Form field list', 'Form ka maksad do - kaunse field chahiye aur har ek ka rule, list ban jayegi.', v => {
   const t = String(v).toLowerCase(), L = [];
   const name = String(v).split('|')[0].trim().slice(0, 40) || 'form';
@@ -1783,7 +1674,6 @@ auto('form-fields', 'Form field list', 'Form ka maksad do - kaunse field chahiye
   L.push('Yaad rakho: ye list rule se bani hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('nav-order', 'Nav order', 'Pages ki list do - menu ka order aur naam, sabse zaroori pehle.', v => {
   const items = lines(v).map(x => x.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean);
   const L = ['Nav order:'];
@@ -1796,7 +1686,6 @@ auto('nav-order', 'Nav order', 'Pages ki list do - menu ka order aur naam, sabse
   L.push('Yaad rakho: ye tarteeb rule se hai; aapke kaam ka pehla page hi pehle rakho.');
   return L.join('\n');
 });
-
 auto('colour-palette', 'Colour palette', 'Brand ka naam aur mood do - 5 colour code aur text ke liye contrast jodi mil jayegi.', v => {
   const t = String(v).toLowerCase(), L = [];
   const mood = /night|raat|dark|game/.test(t) ? 'dark' : (/warm|garm|dukaan|shop|food/.test(t) ? 'warm' : (/library|kitab|ilm|study/.test(t) ? 'calm' : 'clean'));
@@ -1815,7 +1704,6 @@ auto('colour-palette', 'Colour palette', 'Brand ka naam aur mood do - 5 colour c
   L.push('Yaad rakho: ye tayyar palette rule se chuni hai; apna logo ka rang ho to wahi primary rakho.');
   return L.join('\n');
 });
-
 auto('font-pairing', 'Font pairing', 'Mood do - heading aur body ke liye font aur size, plus mobile par kya rakhein.', v => {
   const t = String(v).toLowerCase(), L = [];
   const kind = /urdu|arabic|islam|kitab/.test(t) ? 'urdu' : (/game|tech|code/.test(t) ? 'tech' : 'clean');
@@ -1831,10 +1719,8 @@ auto('font-pairing', 'Font pairing', 'Mood do - heading aur body ke liye font au
   L.push('Yaad rakho: 3 GB phone par har extra font download bhaari padta hai; system font sabse tez hai.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 12 automations (rules, no keys, no network) */
 auto('breakpoint-check', 'Mobile breakpoint check', 'CSS paste karo - kaunse mobile breakpoints chhoot rahe hain, list mil jayegi.', v => {
   const t = String(v), L = ['Mobile breakpoint check:'], found = [];
   const re = /@media[^{]*?(\d+)\s*px/gi;
@@ -1852,7 +1738,6 @@ auto('breakpoint-check', 'Mobile breakpoint check', 'CSS paste karo - kaunse mob
   L.push('Yaad rakho: ye CSS padh kar chala hai; asli phone par khol kar dekhna zaroori hai.');
   return L.join('\n');
 });
-
 auto('a11y-check', 'Accessibility quick check', 'HTML paste karo - lang, alt, label aur button text ki kami dikh jayegi.', v => {
   const t = String(v), L = ['Accessibility quick check:'], probs = [];
   if (/<html\b/i.test(t) && !/<html[^>]*\blang\s*=/i.test(t)) probs.push('  - <html> me lang nahi (jaise lang="hi" ya "ur")');
@@ -1871,7 +1756,6 @@ auto('a11y-check', 'Accessibility quick check', 'HTML paste karo - lang, alt, la
   L.push('Yaad rakho: ye shabd aur tag dekh kar chala hai; screen reader se asli jaanch alag cheez hai.');
   return L.join('\n');
 });
-
 auto('favicon-list', 'Favicon list', 'Site ka naam do - kaunse size ke icon chahiye aur HTML snippet, sab mil jayega.', v => {
   const L = ['Favicon list:'];
   [['favicon.ico', '32x32', 'purane browser'], ['icon-192.png', '192x192', 'Android home screen'], ['icon-512.png', '512x512', 'splash aur store'], ['apple-touch-icon.png', '180x180', 'iPhone home screen']].forEach((f, i) => L.push('  ' + (i + 1) + '. ' + f[0] + '  ' + f[1] + '  (' + f[2] + ')'));
@@ -1884,7 +1768,6 @@ auto('favicon-list', 'Favicon list', 'Site ka naam do - kaunse size ke icon chah
   L.push('Yaad rakho: 3 GB phone par icon chhota rakho - 512px se bada na karo.');
   return L.join('\n');
 });
-
 auto('meta-tags', 'Meta tag builder', 'Title, description aur image ke naam do - copy karne layak meta tags ban jayenge.', v => {
   const p = String(v).split('|').map(s => s.trim());
   const title = (p[0] || 'Mera page').slice(0, 70);
@@ -1903,10 +1786,8 @@ auto('meta-tags', 'Meta tag builder', 'Title, description aur image ke naam do -
   L.push('Yaad rakho: ye text rule se bana hai; image ka pura address daalna zaroori hai.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 13 automations (rules, no keys, no network) */
 auto('apk-budget', 'APK size budget', 'Build ke naam aur size (MB) do - kaunsi build budget se bhaari hai, aur kitna badha.', v => {
   const L = ['APK size budget (60 MB):'], rows = [], bad = [];
   lines(v).forEach((l, i) => {
@@ -1927,7 +1808,6 @@ auto('apk-budget', 'APK size budget', 'Build ke naam aur size (MB) do - kaunsi b
   L.push('Yaad rakho: 60 MB ka budget rule hai; bhaari build 3 GB phone par install dheere karti hai.');
   return L.join('\n');
 });
-
 auto('crash-grouping', 'Crash grouping', 'Crash lines paste karo - ek jaisi crash ek saath gin kar sabse bada group pehle.', v => {
   const t = String(v), L = ['Crash grouping:'], groups = {};
   lines(t).forEach(l => {
@@ -1946,7 +1826,6 @@ auto('crash-grouping', 'Crash grouping', 'Crash lines paste karo - ek jaisi cras
   L.push('Yaad rakho: ye naam se group kiya hai; asli wajah stack trace me neeche hoti hai.');
   return L.join('\n');
 });
-
 auto('commit-lint', 'Commit message check', 'Commit messages paste karo - lamba, khaali ya bina type wala message pakda jayega.', v => {
   const L = ['Commit message check:'], bad = [], ok = [];
   lines(v).forEach((l, i) => {
@@ -1966,7 +1845,6 @@ auto('commit-lint', 'Commit message check', 'Commit messages paste karo - lamba,
   L.push('Yaad rakho: ye format rule hai; message ka matlab aap hi sahi likh sakte ho.');
   return L.join('\n');
 });
-
 auto('readme-check', 'README check', 'README paste karo - kaunsa hissa chhoot raha hai (naam, chalane ka tarika, license), list mil jayegi.', v => {
   const t = String(v), L = ['README check:'], missing = [];
   const need = [[/^#\s+\S+/m, 'Naam (ek # heading)'], [/install|npm i|chala|chalao|chalane|kholo|start|run|setup/i, 'Chalane ka tarika'], [/what|kya|about|bare me/i, 'Ye kya hai (2 line)'], [/license|MIT|Apache/i, 'License'], [/contact|sampark|email/i, 'Contact'], [/screenshot|image|!\[/i, 'Ek screenshot']];
@@ -1979,7 +1857,6 @@ auto('readme-check', 'README check', 'README paste karo - kaunsa hissa chhoot ra
   L.push('Yaad rakho: ye shabd dhoondhta hai, padh kar samajhna aapka kaam hai.');
   return L.join('\n');
 });
-
 auto('dependency-pin', 'Dependency pin check', 'Dependencies ki lines do (naam | version) - jo bina pin ke hain (^, ~, latest, *) woh milegi.', v => {
   const L = ['Dependency pin check:'], loose = [], pinned = [];
   lines(v).forEach(l => {
@@ -1997,7 +1874,6 @@ auto('dependency-pin', 'Dependency pin check', 'Dependencies ki lines do (naam |
   L.push('Yaad rakho: pin karna rule hai - bina pin ke kal apne aap badal sakta hai. Update karna ho to jaan-boojh kar karo.');
   return L.join('\n');
 });
-
 auto('json-to-csv', 'JSON to CSV', 'JSON array (objects) paste karo - CSV table ban jayegi, columns sab objects se.', v => {
   let data;
   try { data = JSON.parse(String(v)); } catch (e) { return 'JSON theek nahi hai: ' + (e.message || 'parse fail') + '\nPehla akshar "[" ya "{" hona chahiye.'; }
@@ -2013,7 +1889,6 @@ auto('json-to-csv', 'JSON to CSV', 'JSON array (objects) paste karo - CSV table 
   L.push('Yaad rakho: ye JSON ko table me badla hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('answer-check', 'Numeric answer check', 'Sawal | aapka jawab | sahi jawab - score aur galat list mil jayegi.', v => {
   const L = ['Numeric answer check:'], wrong = [];
   let n = 0, right = 0;
@@ -2034,10 +1909,8 @@ auto('answer-check', 'Numeric answer check', 'Sawal | aapka jawab | sahi jawab -
   L.push('Yaad rakho: ye jod-ghat rule se check hua hai, AI se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 14 automations (rules, no keys, no network) */
 auto('roman-spelling', 'Roman spelling line', 'Urdu/Arabic title paste karo - har line ka roman spelling ban jayega, jo letter nahi pata woh batayega.', v => {
   const map = {'ا':'a','آ':'aa','ب':'b','پ':'p','ت':'t','ٹ':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ڈ':'d','ذ':'z','ر':'r','ڑ':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'','غ':'gh','ف':'f','ق':'q','ک':'k','ك':'k','گ':'g','ل':'l','م':'m','ن':'n','ں':'n','و':'o','ؤ':'o','ہ':'h','ھ':'h','ء':'','ی':'i','ي':'i','ے':'e','ئ':'i','َ':'a','ُ':'u','ِ':'i','ّ':'','ْ':''};
   const L = ['Roman spelling:'], unknown = {};
@@ -2056,7 +1929,6 @@ auto('roman-spelling', 'Roman spelling line', 'Urdu/Arabic title paste karo - ha
   L.push('Yaad rakho: ye akshar-badal rule hai, tarjuma nahi. Naam ka sahi spelling aap hi tay karo.');
   return L.join('\n');
 });
-
 auto('search-gap', 'Search gap list', 'Search terms aur kitne result mile, do - jin par 0 result aaye woh list ho jayenge.', v => {
   const L = ['Search gap list:'], zero = [], low = [];
   let n = 0;
@@ -2077,7 +1949,6 @@ auto('search-gap', 'Search gap list', 'Search terms aur kitne result mile, do - 
   L.push('Kya karo: 0 result wale term ke liye doosra naam (synonym) bhi search me jodo.');
   return L.join('\n');
 });
-
 auto('unfinished-readers', 'Unfinished readers', 'Reader | kitab | page | total lines do - kiska padhna adhura hai, percent ke saath.', v => {
   const L = ['Unfinished readers:'], rows = [];
   lines(v).forEach(l => {
@@ -2095,7 +1966,6 @@ auto('unfinished-readers', 'Unfinished readers', 'Reader | kitab | page | total 
   L.push('Kya karo: 20% se neeche wale ko yaad dila do - wahi sabse zyada rukte hain.');
   return L.join('\n');
 });
-
 auto('upload-ratio', 'Upload ratio check', 'File | size KB lines do - 0 KB, bahut chhoti aur average se ajeeb file pakdi jayegi.', v => {
   const L = ['Upload ratio check:'], rows = [], bad = [];
   lines(v).forEach((l, i) => {
@@ -2117,7 +1987,6 @@ auto('upload-ratio', 'Upload ratio check', 'File | size KB lines do - 0 KB, bahu
   L.push('Yaad rakho: ye size dekh kar chala hai; file khol kar dekhna alag cheez hai.');
   return L.join('\n');
 });
-
 auto('three-platform', 'Three platform status', 'Har platform ka status do - kaun up hai kaun down, ek line me saaf.', v => {
   const L = ['Three platform status:'], map = {};
   lines(v).forEach(l => {
@@ -2137,7 +2006,6 @@ auto('three-platform', 'Three platform status', 'Har platform ka status do - kau
   L.push('Yaad rakho: ye aapke diye status se bana hai; khud check karna alag hai.');
   return L.join('\n');
 });
-
 auto('source-ledger', 'Source ledger', 'Claim | source | date lines do - jis claim ka source nahi ya date purani hai, woh milega.', v => {
   const L = ['Source ledger:'], noSrc = [], old = [], ok = [];
   const now = Date.now(), day = 86400000;
@@ -2158,7 +2026,6 @@ auto('source-ledger', 'Source ledger', 'Claim | source | date lines do - jis cla
   L.push('Yaad rakho: ye list aapke diye source par chalti hai; source khud jaanchna aapka kaam hai.');
   return L.join('\n');
 });
-
 auto('control-map', 'Control map', 'Action | key lines do - do baar wahi key, khaali key, aur bina key wala action pakda jayega.', v => {
   const L = ['Control map:'], keys = {}, rows = [];
   lines(v).forEach(l => {
@@ -2181,7 +2048,6 @@ auto('control-map', 'Control map', 'Action | key lines do - do baar wahi key, kh
   L.push('Yaad rakho: ye likhi hui list par chalta hai; phone par khel kar dekhna zaroori hai.');
   return L.join('\n');
 });
-
 auto('cover-size', 'Cover size check', 'Cover | 1080x1440 lines do - chhoti ya galat ratio wali cover pakdi jayegi.', v => {
   const L = ['Cover size check:'], bad = [], ok = [];
   lines(v).forEach(l => {
@@ -2200,7 +2066,6 @@ auto('cover-size', 'Cover size check', 'Cover | 1080x1440 lines do - chhoti ya g
   L.push('Yaad rakho: 1080x1440 (3:4) rule hai; app khud crop karti hai to text kat jata hai.');
   return L.join('\n');
 });
-
 auto('scene-budget', 'Scene budget', 'Script ke scene aur maujood art do - kitne scene banane padenge, list ban jayegi.', v => {
   const t = String(v), parts = t.split(/^\s*={3,}\s*$/m);
   const need = lines(parts[0] || '').map(x => x.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean);
@@ -2215,7 +2080,6 @@ auto('scene-budget', 'Scene budget', 'Script ke scene aur maujood art do - kitne
   L.push('Kya karo: ' + (missing.length ? 'sabse aasan 2 scene pehle banao, phir shoot karo.' : 'ab shooting ka time hai.'));
   return L.join('\n');
 });
-
 auto('slot-clash', 'Slot clash', 'Video | date time lines do - ek hi time par do video ho to clash dikh jayega.', v => {
   const L = ['Slot clash:'], rows = [];
   lines(v).forEach(l => {
@@ -2235,10 +2099,8 @@ auto('slot-clash', 'Slot clash', 'Video | date time lines do - ek hi time par do
   L.push('Yaad rakho: ye time text se milaya hai; alag timezone ho to khud dekh lo.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 15 automations (rules, no keys, no network) */
 auto('redirect-chain', 'Redirect chain', 'From | to pairs do - lambi chain aur loop (gol-gol) pakdi jayegi.', v => {
   const L = ['Redirect chain:'], map = {};
   lines(v).forEach(l => { const p = l.split('|').map(s => s.trim()); if (p[0] && p[1]) map[p[0]] = p[1]; });
@@ -2265,7 +2127,6 @@ auto('redirect-chain', 'Redirect chain', 'From | to pairs do - lambi chain aur l
   L.push('Yaad rakho: ye aapke diye pairs par chala hai; asli server ka behaviour khud check karo.');
   return L.join('\n');
 });
-
 auto('og-preview', 'OG preview check', 'Page ka HTML paste karo - WhatsApp/social preview ke tags maujood hain ya nahi.', v => {
   const t = String(v), L = ['OG preview check:'], miss = [];
   const has = re => re.test(t);
@@ -2283,7 +2144,6 @@ auto('og-preview', 'OG preview check', 'Page ka HTML paste karo - WhatsApp/socia
   L.push('Yaad rakho: ye tag dekh kar chala hai; asli preview WhatsApp me link bhej kar dekho.');
   return L.join('\n');
 });
-
 auto('mixed-content', 'Mixed content check', 'Page ka HTML paste karo - http:// wali cheezein https page par block ho jati hain.', v => {
   const t = String(v), L = ['Mixed content check:'], bad = [];
   const re = /(?:src|href|action)\s*=\s*["'](http:\/\/[^"']+)["']/gi;
@@ -2299,7 +2159,6 @@ auto('mixed-content', 'Mixed content check', 'Page ka HTML paste karo - http:// 
   L.push('Yaad rakho: ye HTML padh kar chala hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('paper-blueprint', 'Paper blueprint', 'Subject | marks lines do - paper ka blueprint bane aur total marks jud jaye.', v => {
   const L = ['Paper blueprint:'], rows = [];
   let total = 0;
@@ -2319,7 +2178,6 @@ auto('paper-blueprint', 'Paper blueprint', 'Subject | marks lines do - paper ka 
   L.push('Yaad rakho: ye aapke diye marks ka jod hai; asli paper ka pattern school se lo.');
   return L.join('\n');
 });
-
 auto('night-revision', 'Night revision list', 'Topic | kitna aata hai (1-5) do - raat ke liye tarteeb me list ban jayegi.', v => {
   const L = ['Night revision list:'], rows = [];
   lines(v).forEach(l => {
@@ -2339,7 +2197,6 @@ auto('night-revision', 'Night revision list', 'Topic | kitna aata hai (1-5) do -
   L.push('  Raat me naya topic nahi, sirf dohrana - neend bhi zaroori hai.');
   return L.join('\n');
 });
-
 auto('speed-budget', 'Speed budget', 'Page | load ms lines do - budget (2000 ms) se slow page alag dikhega.', v => {
   const L = ['Speed budget (2000 ms):'], rows = [], bad = [];
   lines(v).forEach((l, i) => {
@@ -2357,7 +2214,6 @@ auto('speed-budget', 'Speed budget', 'Page | load ms lines do - budget (2000 ms)
   L.push('Yaad rakho: 2000 ms budget rule hai; 3G par asli waqt isse zyada hota hai.');
   return L.join('\n');
 });
-
 auto('freshness-check', 'Content freshness', 'Page | date lines do - 90 din se purane page alag dikh jayenge.', v => {
   const L = ['Content freshness:'], old = [], fresh = [];
   const now = Date.now(), day = 86400000;
@@ -2377,7 +2233,6 @@ auto('freshness-check', 'Content freshness', 'Page | date lines do - 90 din se p
   L.push('Yaad rakho: ye date aapke diye hisaab se hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('restore-drill', 'Restore drill', 'Backup | date | size lines do - kaunsa backup test karna hai aur kaise, plan mil jayega.', v => {
   const L = ['Restore drill:'], rows = [];
   const now = Date.now(), day = 86400000;
@@ -2402,7 +2257,6 @@ auto('restore-drill', 'Restore drill', 'Backup | date | size lines do - kaunsa b
   L.push('Yaad rakho: backup ka hona kaafi nahi - khol kar dekhna zaroori hai. Ye plan rule se bana hai.');
   return L.join('\n');
 });
-
 auto('access-review', 'Access review', 'Person | kya access lines do - jyada access wale aur bina wajah wale milega.', v => {
   const L = ['Access review:'], rows = [];
   lines(v).forEach(l => {
@@ -2421,7 +2275,6 @@ auto('access-review', 'Access review', 'Person | kya access lines do - jyada acc
   L.push('Yaad rakho: ye list aapke diye naam par chalti hai; access hatana aapka kaam hai, ye khud nahi karta.');
   return L.join('\n');
 });
-
 auto('broken-link-report', 'Broken link report', 'Page | link | status lines do - kaunse page par kitne dead link hain, page ke hisaab se.', v => {
   const L = ['Broken link report:'], byPage = {};
   let total = 0;
@@ -2443,10 +2296,8 @@ auto('broken-link-report', 'Broken link report', 'Page | link | status lines do 
   L.push('Yaad rakho: ye aapke diye status par chala hai. Ek URL khulna alag cheez hai; site ke andar ke page dhoondhna alag.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 16 automations (rules, no keys, no network) */
 auto('cover-text-fit', 'Cover text fit', 'Cover | text lines do - kaunse cover par text bahut lamba hai, 1080x1440 ke hisaab se.', v => {
   const L = ['Cover text fit (1080x1440):'], bad = [], ok = [];
   lines(v).forEach(l => {
@@ -2465,7 +2316,6 @@ auto('cover-text-fit', 'Cover text fit', 'Cover | text lines do - kaunse cover p
   L.push('Yaad rakho: ye akshar ginta hai; asli cover par dekhna zaroori hai.');
   return L.join('\n');
 });
-
 auto('copy-mismatch', 'Copy page mismatch', 'Do jagah ka wahi text do (page A | page B) - jahan copy purani reh gayi, woh milega.', v => {
   const L = ['Copy page mismatch:'], bad = [], ok = [];
   const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2486,7 +2336,6 @@ auto('copy-mismatch', 'Copy page mismatch', 'Do jagah ka wahi text do (page A | 
   L.push('Yaad rakho: ye shabd milata hai; matlab badla hai ya nahi woh aap hi samjhoge.');
   return L.join('\n');
 });
-
 auto('upload-backfill', 'Upload date backfill', 'Kitab | date lines do - jiski date nahi, galat tarteeb me ya aage ki hai, woh milega.', v => {
   const L = ['Upload date backfill:'], rows = [], miss = [], future = [];
   const now = Date.now();
@@ -2508,7 +2357,6 @@ auto('upload-backfill', 'Upload date backfill', 'Kitab | date lines do - jiski d
   L.push('Kya karo: bina date wali kitabon par asli date daalo, aage ki date theek karo.');
   return L.join('\n');
 });
-
 auto('section-drift', 'Section count drift', 'Section | count do, phir ===, phir naya count - kis section me farq aaya, woh milega.', v => {
   const t = String(v), parts = t.split(/^\s*={3,}\s*$/m), L = ['Section count drift:'];
   const read = s => { const m = {}; lines(s || '').forEach(l => { const p = l.split('|').map(x => x.trim()); const c = Number((p[1] || '').replace(/[^0-9]/g, '')); if (p[0] && !isNaN(c)) m[p[0]] = c; }); return m; };
@@ -2529,7 +2377,6 @@ auto('section-drift', 'Section count drift', 'Section | count do, phir ===, phir
   else L.push('  Kya karo: har badle section ki wajah likho (kitab add hui, ya category badli).');
   return L.join('\n');
 });
-
 auto('description-links', 'Description link check', 'Item | link lines do - khaali, http aur do jagah same link pakde jayenge.', v => {
   const L = ['Description link check:'], empty = [], http = [], seen = {}, dup = [];
   let n = 0;
@@ -2552,7 +2399,6 @@ auto('description-links', 'Description link check', 'Item | link lines do - khaa
   L.push('Yaad rakho: ye likhe hue link par chala hai; link khulta hai ya nahi woh alag check hai.');
   return L.join('\n');
 });
-
 auto('upload-drift', 'Upload time drift', 'Upload | date lines do - uploads ke beech ka gap aur rukawat dikh jayegi.', v => {
   const L = ['Upload time drift:'], rows = [];
   const day = 86400000;
@@ -2575,7 +2421,6 @@ auto('upload-drift', 'Upload time drift', 'Upload | date lines do - uploads ke b
   L.push('Yaad rakho: ye date par chala hai; rukawat ki wajah aap hi bata sakte ho.');
   return L.join('\n');
 });
-
 auto('comment-backlog', 'Comment backlog', 'Date | comments lines do - kahan backlog badh raha hai, trend ke saath.', v => {
   const L = ['Comment backlog:'], rows = [];
   lines(v).forEach(l => {
@@ -2597,7 +2442,6 @@ auto('comment-backlog', 'Comment backlog', 'Date | comments lines do - kahan bac
   L.push('Kya karo: zyada comments wale din ka video dobara share karo - wahi log pasand kar rahe hain.');
   return L.join('\n');
 });
-
 auto('script-read-time', 'Script read time', 'Script paste karo - kitne shabd aur bolne me kitna waqt, reel ke hisaab se.', v => {
   const t = String(v).trim(), L = ['Script read time:'];
   const words = t.split(/\s+/).filter(Boolean).length;
@@ -2613,7 +2457,6 @@ auto('script-read-time', 'Script read time', 'Script paste karo - kitne shabd au
   L.push('Yaad rakho: ye 130 shabd/mnt ka rule hai; aapki raftaar se farq aayega.');
   return L.join('\n');
 });
-
 auto('length-budget', 'Length budget', 'Hissa | shabd lines do - kaunsa hissa budget se lamba hai, list mil jayegi.', v => {
   const L = ['Length budget:'], rows = [];
   lines(v).forEach(l => {
@@ -2630,7 +2473,6 @@ auto('length-budget', 'Length budget', 'Hissa | shabd lines do - kaunsa hissa bu
   L.push('Kya karo: lamba hissa kaato, uska hissa chhote hisse me jodo.');
   return L.join('\n');
 });
-
 auto('build-sort', 'Build sort', 'Build ke naam do - sahi tarteeb (purana se naya) aur ajeeb naam pakde jayenge.', v => {
   const L = ['Build sort:'], rows = [], odd = [];
   lines(v).forEach(l => {
@@ -2649,10 +2491,8 @@ auto('build-sort', 'Build sort', 'Build ke naam do - sahi tarteeb (purana se nay
   L.push('Yaad rakho: ye number se sort karta hai; naam ke aage ka text nahi dekhta.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 17 automations (rules, no keys, no network) */
 auto('narration-sync', 'Narration sync', 'Scene | seconds aur narration ke shabd do - kahin awaaz aage-peeche to nahi, woh dikhega.', v => {
   const L = ['Narration sync (130 shabd/mnt):'], rows = [];
   lines(v).forEach(l => {
@@ -2674,7 +2514,6 @@ auto('narration-sync', 'Narration sync', 'Scene | seconds aur narration ke shabd
   L.push('Kya karo: jahan awaaz lambi hai wahan shabd kaato; jahan chhoti hai wahan scene thoda lamba karo.');
   return L.join('\n');
 });
-
 auto('todo-harvest', 'Todo harvest', 'Code ya notes paste karo - TODO/FIXME lines nikal kar ek list ban jayegi.', v => {
   const t = String(v), L = ['Todo harvest:'], found = [];
   t.split('\n').forEach((l, i) => {
@@ -2692,7 +2531,6 @@ auto('todo-harvest', 'Todo harvest', 'Code ya notes paste karo - TODO/FIXME line
   L.push('Kya karo: FIXME pehle, TODO baad me. Har ek ko dashboard ke note me daal do.');
   return L.join('\n');
 });
-
 auto('reel-safe', 'Reel safe-zone', 'Caption ki lines do - kaunsi line UI ke neeche chhup sakti hai, woh milega.', v => {
   const L = ['Reel safe-zone:'], risky = [], ok = [];
   let y = 0;
@@ -2713,7 +2551,6 @@ auto('reel-safe', 'Reel safe-zone', 'Caption ki lines do - kaunsi line UI ke nee
   L.push('Yaad rakho: ye andaza hai (line ki lambai se); asli reel par dekhna zaroori hai.');
   return L.join('\n');
 });
-
 auto('vehicle-audit', 'Vehicle audit', 'Store ki list aur game me maujood vehicle do - kaunsa store me hai par game me nahi, woh milega.', v => {
   const t = String(v), parts = t.split(/^\s*={3,}\s*$/m), L = ['Vehicle audit:'];
   const store = lines(parts[0] || '').map(x => x.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean);
@@ -2727,7 +2564,6 @@ auto('vehicle-audit', 'Vehicle audit', 'Store ki list aur game me maujood vehicl
   L.push('Kya karo: missing vehicle pehle banao ya store se hata do - warna kharidne wala dhoka khayega.');
   return L.join('\n');
 });
-
 auto('console-cleanup', 'Console log cleanup', 'JS code paste karo - console.log lines line number ke saath mil jayengi.', v => {
   const t = String(v), L = ['Console log cleanup:'], hits = [];
   t.split('\n').forEach((l, i) => { if (/console\.(log|debug|info)\s*\(/.test(l)) hits.push('  - line ' + (i + 1) + ': ' + l.trim().slice(0, 60)); });
@@ -2740,7 +2576,6 @@ auto('console-cleanup', 'Console log cleanup', 'JS code paste karo - console.log
   L.push('Yaad rakho: console.warn/error jaan-boojh kar rakhe ja sakte hain.');
   return L.join('\n');
 });
-
 auto('image-weight', 'Image weight budget', 'Image | KB | width lines do - kaunsi image bhaari hai aur target kya rakho.', v => {
   const L = ['Image weight budget (200 KB):'], rows = [], bad = [];
   lines(v).forEach((l, i) => {
@@ -2759,7 +2594,6 @@ auto('image-weight', 'Image weight budget', 'Image | KB | width lines do - kauns
   L.push('Kya karo: 1080 se chaudi image chhoti karo aur WebP me save karo - 3 GB phone par ye seedha farq deta hai.');
   return L.join('\n');
 });
-
 auto('error-triage', 'Error log triage', 'Error lines paste karo - page wise group aur count, sabse zyada pehle.', v => {
   const t = String(v), L = ['Error log triage:'], byPage = {};
   let total = 0;
@@ -2777,7 +2611,6 @@ auto('error-triage', 'Error log triage', 'Error lines paste karo - page wise gro
   L.push('Pehla kaam: ' + keys[0] + ' - sabse zyada error wahin hai.');
   return L.join('\n');
 });
-
 auto('traffic-summary', 'Traffic summary', 'Date | visits lines do - hafte ka trend, best din aur average.', v => {
   const L = ['Traffic summary:'], rows = [];
   lines(v).forEach(l => {
@@ -2801,7 +2634,6 @@ auto('traffic-summary', 'Traffic summary', 'Date | visits lines do - hafte ka tr
   L.push('Yaad rakho: ye aapke diye number ka jod hai; asli analytics se mila lo.');
   return L.join('\n');
 });
-
 auto('cert-expiry', 'Certificate expiry', 'Naam | expiry date lines do - kitne din baaki hain, sabse pehle wala upar.', v => {
   const L = ['Certificate expiry:'], rows = [];
   const now = Date.now(), day = 86400000;
@@ -2820,7 +2652,6 @@ auto('cert-expiry', 'Certificate expiry', 'Naam | expiry date lines do - kitne d
   L.push('Yaad rakho: ye date aapke diye hisaab se hai; asli certificate browser me dekh sakte ho.');
   return L.join('\n');
 });
-
 auto('weekly-ops', 'Weekly ops summary', 'Hafte ki lines paste karo (kaam, upload, dikkat) - ek paragraph me hafta ban jayega.', v => {
   const t = String(v), L = ['Weekly ops summary:'];
   const rows = lines(t);
@@ -2837,10 +2668,8 @@ auto('weekly-ops', 'Weekly ops summary', 'Hafte ki lines paste karo (kaam, uploa
   L.push('Yaad rakho: ye aapki lines ko gin kar bana hai, AI se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 18: new unique rows #117-#126 (rules, no keys, no network) */
 auto('password-strength', 'Password strength', 'Password type karo - kitna mazboot hai aur kya kam hai. Password kahin bhejta nahi, sab browser me.', v => {
   const p = String(v).trim(), L = ['Password strength:'];
   if (!p) { L.push('  Kuch likho.'); return L.join('\n'); }
@@ -2861,7 +2690,6 @@ auto('password-strength', 'Password strength', 'Password type karo - kitna mazbo
   L.push('  Password yahan kahin save nahi hota aur kisi ko nahi jata - sirf is page par gina jata hai.');
   return L.join('\n');
 });
-
 auto('word-repeat', 'Word repeat check', 'Paragraph paste karo - jo shabd baar baar aaye hain, woh ginti ke saath milenge.', v => {
   const t = String(v), L = ['Word repeat check:'];
   const words = (t.toLowerCase().match(/[a-z\u0600-\u06ff\u0900-\u097f]{3,}/g) || []);
@@ -2876,7 +2704,6 @@ auto('word-repeat', 'Word repeat check', 'Paragraph paste karo - jo shabd baar b
   else L.push('  Kya karo: dohrne wale shabd ki jagah doosra shabd ya chhota vakya likho.');
   return L.join('\n');
 });
-
 auto('unit-convert', 'Unit convert', 'Number aur unit do (jaise 2500 MB) - KB/MB/GB aur minute/hour me badal jayega.', v => {
   const t = String(v).toLowerCase(), L = ['Unit convert:'];
   const m = t.match(/([\d.]+)\s*(kb|mb|gb|min|minute|minutes|hour|hours|hr|sec|second|seconds|gb)/);
@@ -2900,7 +2727,6 @@ auto('unit-convert', 'Unit convert', 'Number aur unit do (jaise 2500 MB) - KB/MB
   L.push('Yaad rakho: 1 GB = 1024 MB, 1 MB = 1024 KB - yahi rule use hua hai.');
   return L.join('\n');
 });
-
 auto('date-gap', 'Date gap', 'Do date do (2026-12-01 | 2026-12-25) - beech ke din, hafte aur mahine.', v => {
   const t = String(v), L = ['Date gap:'];
   const ds = t.match(/\d{4}-\d{2}-\d{2}/g) || [];
@@ -2918,7 +2744,6 @@ auto('date-gap', 'Date gap', 'Do date do (2026-12-01 | 2026-12-25) - beech ke di
   L.push('Yaad rakho: ye tareekh ka hisaab hai; chhutti ya holiday khud dekh lo.');
   return L.join('\n');
 });
-
 auto('attendance-percent', 'Attendance percent', 'Hazir | total lines do - percent aur kitne din aur chahiye (75% ke liye).', v => {
   const L = ['Attendance percent:'], rows = [];
   lines(v).forEach(l => {
@@ -2938,7 +2763,6 @@ auto('attendance-percent', 'Attendance percent', 'Hazir | total lines do - perce
   L.push('Yaad rakho: 75% ka rule yahan maana gaya hai; apne school ka rule alag ho sakta hai.');
   return L.join('\n');
 });
-
 auto('marks-grade', 'Marks and grade', 'Marks | total lines do - percent, grade aur kitne marks se agla grade.', v => {
   const L = ['Marks and grade:'], rows = [];
   lines(v).forEach(l => {
@@ -2962,7 +2786,6 @@ auto('marks-grade', 'Marks and grade', 'Marks | total lines do - percent, grade 
   L.push('Yaad rakho: grade ka table yahan rule hai; apne board ka table alag ho sakta hai.');
   return L.join('\n');
 });
-
 auto('emi-estimate', 'EMI estimate', 'Rakam | saalana % | mahine lines do - mahine ka qist aur poora byaaj (andaza).', v => {
   const L = ['EMI estimate (andaza):'];
   const p = String(v).split('|').map(s => s.trim());
@@ -2979,7 +2802,6 @@ auto('emi-estimate', 'EMI estimate', 'Rakam | saalana % | mahine lines do - mahi
   L.push('  Ye sirf ganit ka andaza hai - asli qist me processing fee aur rules jud sakte hain. Koi paisa yahan nahi jata.');
   return L.join('\n');
 });
-
 auto('word-count', 'Word and line count', 'Text paste karo - shabd, akshar, line aur padhne ka waqt.', v => {
   const t = String(v), L = ['Word and line count:'];
   const words = t.split(/\s+/).filter(Boolean).length;
@@ -2995,7 +2817,6 @@ auto('word-count', 'Word and line count', 'Text paste karo - shabd, akshar, line
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('duplicate-lines', 'Duplicate line finder', 'Lines paste karo - jo line do baar aayi hai, woh ginti ke saath milegi.', v => {
   const L = ['Duplicate line finder:'], map = {}, order = [];
   lines(v).forEach(l => {
@@ -3011,7 +2832,6 @@ auto('duplicate-lines', 'Duplicate line finder', 'Lines paste karo - jo line do 
   else L.push('  Kya karo: ek rakho, baaki hata do - warna ginti galat aayegi.');
   return L.join('\n');
 });
-
 auto('number-format', 'Number format check', 'Number lines do - Indian style (1,23,456) hai ya nahi, aur sahi roop.', v => {
   const L = ['Number format check (Indian):'], bad = [], ok = [];
   const fmt = n => { const s = String(Math.round(n)); if (s.length <= 3) return s; const last3 = s.slice(-3), rest = s.slice(0, -3); return rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3; };
@@ -3032,10 +2852,8 @@ auto('number-format', 'Number format check', 'Number lines do - Indian style (1,
   L.push('Yaad rakho: Indian style me aakhri 3 ank, phir 2-2 ka group hota hai: 12,34,567.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 19: last numbered rows + new rows #127-#131 */
 auto('prop-list', 'Prop list', 'Scene | props lines do - kaunse prop chahiye aur kahan, ek list ban jayegi.', v => {
   const L = ['Prop list:'], byScene = {}, all = {};
   lines(v).forEach(l => {
@@ -3056,7 +2874,6 @@ auto('prop-list', 'Prop list', 'Scene | props lines do - kaunse prop chahiye aur
   L.push('  Shoot se pehle: ' + items.slice(0, 10).join(', ') + (items.length > 10 ? ' ...' : ''));
   return L.join('\n');
 });
-
 auto('search-terms-report', 'Search terms report', 'Term | count lines do - top terms aur jinka result nahi aaya.', v => {
   const L = ['Search terms report:'], rows = [];
   lines(v).forEach(l => {
@@ -3075,7 +2892,6 @@ auto('search-terms-report', 'Search terms report', 'Term | count lines do - top 
   if (zero.length) { L.push('  0 result (in par content banao):'); zero.slice(0, 8).forEach(r => L.push('  - ' + r.t)); }
   return L.join('\n');
 });
-
 auto('form-drop', 'Form drop alert', 'Step | count lines do - kahan log form chhod rahe hain, woh dikhega.', v => {
   const L = ['Form drop alert:'], rows = [];
   lines(v).forEach(l => {
@@ -3099,7 +2915,6 @@ auto('form-drop', 'Form drop alert', 'Step | count lines do - kahan log form chh
   L.push('  Sabse bada drop: ' + worst.s + ' par (' + worst.pct + '%) - wahi step pehle theek karo.');
   return L.join('\n');
 });
-
 auto('deploy-digest', 'Deploy history digest', 'Deploy | date | status lines do - fail deploys aur rollback ke candidate.', v => {
   const L = ['Deploy history digest:'], rows = [];
   lines(v).forEach(l => {
@@ -3118,7 +2933,6 @@ auto('deploy-digest', 'Deploy history digest', 'Deploy | date | status lines do 
   } else L.push('  Sab deploy pass.');
   return L.join('\n');
 });
-
 auto('spam-digest', 'Inbox spam digest', 'Message lines do (bhejne wala | subject) - spam aur asli ka count, simple shabdon se.', v => {
   const L = ['Inbox spam digest:'], spam = [], real = [];
   const spamWords = /(winner|prize|lakh|lottery|free money|click here|urgent|verify account|kyc|otp|loan approved|casino|bitcoin|investment)/i;
@@ -3135,7 +2949,6 @@ auto('spam-digest', 'Inbox spam digest', 'Message lines do (bhejne wala | subjec
   L.push('Yaad rakho: ye shabd dekh kar chala hai, asli spam filter nahi.');
   return L.join('\n');
 });
-
 auto('line-length', 'Line length check', 'Code paste karo - 100 akshar se lambi line line number ke saath milegi.', v => {
   const L = ['Line length check (100):'], hits = [];
   String(v).split('\n').forEach((l, i) => { if (l.length > 100) hits.push('  - line ' + (i + 1) + ': ' + l.length + ' akshar'); });
@@ -3146,7 +2959,6 @@ auto('line-length', 'Line length check', 'Code paste karo - 100 akshar se lambi 
   L.push('Yaad rakho: phone par 100 akshar se lambi line scroll karvati hai.');
   return L.join('\n');
 });
-
 auto('emoji-count', 'Emoji count check', 'Caption paste karo - kitne emoji hain aur kya zyada nahi ho gaye.', v => {
   const t = String(v), L = ['Emoji count:'];
   const emo = (t.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu) || []);
@@ -3162,7 +2974,6 @@ auto('emoji-count', 'Emoji count check', 'Caption paste karo - kitne emoji hain 
   L.push('Yaad rakho: ye ginti rule se hui hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('date-format', 'Date format check', 'Date lines do - sab ek hi format me hain ya nahi (YYYY-MM-DD).', v => {
   const L = ['Date format check (YYYY-MM-DD):'], bad = [], ok = [];
   lines(v).forEach((l, i) => {
@@ -3178,7 +2989,6 @@ auto('date-format', 'Date format check', 'Date lines do - sab ek hi format me ha
   L.push('Yaad rakho: ek hi format rakhne se sorting aur hisaab dono theek rehte hain.');
   return L.join('\n');
 });
-
 auto('phone-format', 'Phone format check', 'Phone numbers do - 10 ank, bina +91, aur duplicate numbers pakde jayenge.', v => {
   const L = ['Phone format check:'], bad = [], ok = [], seen = {}, dup = [];
   lines(v).forEach(l => {
@@ -3198,7 +3008,6 @@ auto('phone-format', 'Phone format check', 'Phone numbers do - 10 ank, bina +91,
   L.push('Yaad rakho: Indian mobile 10 ank ka hota hai; number kisi ko bhejna aapka kaam hai.');
   return L.join('\n');
 });
-
 auto('numbering-check', 'Numbering check', 'Number wali list paste karo - number toota, dohra ya tarteeb se bahar hai to milega.', v => {
   const L = ['Numbering check:'], nums = [], bad = [];
   lines(v).forEach(l => {
@@ -3217,10 +3026,8 @@ auto('numbering-check', 'Numbering check', 'Number wali list paste karo - number
   if (!bad.length) L.push('  Numbering theek hai.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 20: new unique rows #132-#138 */
 auto('random-pick', 'Random pick', 'Ek line me ek cheez do - ek chuni jayegi, saaf hisaab ke saath. Kisi ko dhoka nahi.', v => {
   const items = lines(v).map(x => x.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean);
   const L = ['Random pick:'];
@@ -3233,7 +3040,6 @@ auto('random-pick', 'Random pick', 'Ek line me ek cheez do - ek chuni jayegi, sa
   L.push('Yaad rakho: ye page ke andar ka random hai; koi data kahin nahi jata.');
   return L.join('\n');
 });
-
 auto('discount-calc', 'Discount calculator', 'Price | discount % lines do - kitna bachega aur kitna dena hoga.', v => {
   const L = ['Discount calculator:'], rows = [];
   lines(v).forEach(l => {
@@ -3251,7 +3057,6 @@ auto('discount-calc', 'Discount calculator', 'Price | discount % lines do - kitn
   L.push('Yaad rakho: ye ganit hai; asli bill me tax ya delivery alag jud sakti hai.');
   return L.join('\n');
 });
-
 auto('split-bill', 'Split bill', 'Total | log | tip % lines do - har ek ka hissa aur tip ke saath.', v => {
   const p = String(v).split('|').map(s => s.trim());
   const total = Number((p[0] || '').replace(/[^0-9.]/g, '')), people = Number((p[1] || '').replace(/[^0-9]/g, '')), tip = Number((p[2] || '0').replace(/[^0-9.]/g, ''));
@@ -3267,7 +3072,6 @@ auto('split-bill', 'Split bill', 'Total | log | tip % lines do - har ek ka hissa
   L.push('Yaad rakho: paisa bhejna aapka kaam hai - ye sirf hisaab batata hai.');
   return L.join('\n');
 });
-
 auto('timezone-convert', 'Time zone convert', 'Time aur timezone do (jaise 19:00 IST to UTC) - badla hua waqt mil jayega.', v => {
   const t = String(v).toUpperCase(), L = ['Time zone convert:'];
   const m = t.match(/(\d{1,2})[:.](\d{2})\s*(IST|UTC|GMT|EST|PST|CET|GST|PKT)?/);
@@ -3290,7 +3094,6 @@ auto('timezone-convert', 'Time zone convert', 'Time aur timezone do (jaise 19:00
   L.push('Yaad rakho: daylight saving yahan nahi gina gaya; India me DST nahi hota.');
   return L.join('\n');
 });
-
 auto('json-format', 'JSON format check', 'JSON paste karo - theek hai ya nahi, aur saaf karke dikhaya jayega.', v => {
   const t = String(v).trim(), L = ['JSON format check:'];
   if (!t) { L.push('  JSON khaali hai.'); return L.join('\n'); }
@@ -3310,7 +3113,6 @@ auto('json-format', 'JSON format check', 'JSON paste karo - theek hai ya nahi, a
   }
   return L.join('\n');
 });
-
 auto('md-table', 'Markdown table', 'CSV ya | wali lines do - markdown table ban jayegi, copy karke README me daal do.', v => {
   const rows = lines(v).map(l => l.split(l.includes('|') ? '|' : ',').map(s => s.trim()));
   const L = ['Markdown table:'];
@@ -3326,7 +3128,6 @@ auto('md-table', 'Markdown table', 'CSV ya | wali lines do - markdown table ban 
   L.push('Yaad rakho: ye text ko table me badla hai, AI se nahi.');
   return L.join('\n');
 });
-
 auto('text-case', 'Text case convert', 'Text do - Title, UPPER, lower aur sentence case, teeno mil jayenge.', v => {
   const t = String(v).trim(), L = ['Text case:'];
   if (!t) { L.push('  Text khaali hai.'); return L.join('\n'); }
@@ -3341,10 +3142,8 @@ auto('text-case', 'Text case convert', 'Text do - Title, UPPER, lower aur senten
   L.push('Yaad rakho: ye akshar badalta hai; Urdu/Arabic par Title case mat lagao.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 21: new unique rows #139-#147 */
 auto('url-codec', 'URL encode decode', 'Text ya URL do - encode aur decode dono roop mil jayenge, copy karke use karo.', v => {
   const t = String(v).trim(), L = ['URL encode decode:'];
   if (!t) { L.push('  Text khaali hai.'); return L.join('\n'); }
@@ -3357,7 +3156,6 @@ auto('url-codec', 'URL encode decode', 'Text ya URL do - encode aur decode dono 
   L.push('Yaad rakho: ye %XX badalta hai; space ko %20 banata hai.');
   return L.join('\n');
 });
-
 auto('base64-codec', 'Base64 encode decode', 'Text do - base64 aur wapas text, dono. Password ya private cheez yahan na daalo.', v => {
   const t = String(v), L = ['Base64:'];
   if (!t.trim()) { L.push('  Text khaali hai.'); return L.join('\n'); }
@@ -3368,7 +3166,6 @@ auto('base64-codec', 'Base64 encode decode', 'Text do - base64 aur wapas text, d
   L.push('Yaad rakho: base64 chhupata nahi, sirf badalta hai - password ke liye istemal na karo.');
   return L.join('\n');
 });
-
 auto('extract-links', 'Extract links', 'Text ya HTML paste karo - saare link alag list me, duplicate hata kar.', v => {
   const t = String(v), L = ['Extract links:'];
   const links = [...new Set((t.match(/https?:\/\/[^\s"'<>)]+/g) || []))];
@@ -3381,7 +3178,6 @@ auto('extract-links', 'Extract links', 'Text ya HTML paste karo - saare link ala
   L.push('Yaad rakho: ye text se link nikalta hai; khulta hai ya nahi woh alag check hai.');
   return L.join('\n');
 });
-
 auto('extract-emails', 'Extract emails', 'Text paste karo - saare email address alag list me.', v => {
   const t = String(v), L = ['Extract emails:'];
   const mails = [...new Set((t.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) || []))].map(m => m.toLowerCase());
@@ -3394,7 +3190,6 @@ auto('extract-emails', 'Extract emails', 'Text paste karo - saare email address 
   L.push('Yaad rakho: ye list yahin dikhti hai; kisi ko bhejna aapka kaam hai.');
   return L.join('\n');
 });
-
 auto('strip-html', 'Strip HTML', 'HTML paste karo - sirf saaf text bachega, tags hat jayenge.', v => {
   const t = String(v), L = ['Strip HTML:'];
   if (!t.trim()) { L.push('  HTML khaali hai.'); return L.join('\n'); }
@@ -3406,7 +3201,6 @@ auto('strip-html', 'Strip HTML', 'HTML paste karo - sirf saaf text bachega, tags
   L.push('Yaad rakho: ye tag hataata hai; formatting bhi chali jati hai.');
   return L.join('\n');
 });
-
 auto('sort-lines', 'Sort lines', 'Lines do - A-Z tarteeb me, aur ulte tarteeb me bhi.', v => {
   const items = lines(v).filter(Boolean);
   const L = ['Sort lines:'];
@@ -3421,7 +3215,6 @@ auto('sort-lines', 'Sort lines', 'Lines do - A-Z tarteeb me, aur ulte tarteeb me
   L.push('Yaad rakho: numbers text ki tarah sort hote hain (10, 2 se pehle aayega).');
   return L.join('\n');
 });
-
 auto('slug-maker', 'Slug maker', 'Title do - URL ke liye saaf slug (chhote akshar, dash) ban jayega.', v => {
   const t = String(v).trim(), L = ['Slug maker:'];
   if (!t) { L.push('  Title khaali hai.'); return L.join('\n'); }
@@ -3434,7 +3227,6 @@ auto('slug-maker', 'Slug maker', 'Title do - URL ke liye saaf slug (chhote aksha
   L.push('Yaad rakho: slug ek baar tay hone ke baad badalna nahi - purane link toot jate hain.');
   return L.join('\n');
 });
-
 auto('duration-add', 'Duration add', 'Duration lines do (2h 30m, 45m) - poora waqt jod kar mil jayega.', v => {
   const L = ['Duration add:'], parts = [];
   let total = 0;
@@ -3453,7 +3245,6 @@ auto('duration-add', 'Duration add', 'Duration lines do (2h 30m, 45m) - poora wa
   L.push('Yaad rakho: ye jod hai; buffer ke liye 10-15 minute aur jodo.');
   return L.join('\n');
 });
-
 auto('percent-change', 'Percent change', 'Purana | naya lines do - kitna % badha ya ghata.', v => {
   const L = ['Percent change:'], rows = [];
   lines(v).forEach(l => {
@@ -3472,10 +3263,8 @@ auto('percent-change', 'Percent change', 'Purana | naya lines do - kitna % badha
   L.push('Yaad rakho: % purane number ke hisaab se hai, naye ke hisaab se nahi.');
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 22: new unique rows #148-#156 */
 auto('time-until', 'Time until', 'Dates do - har date tak kitne din baaki, aaj se.', v => {
   const L = ['Time until:'], ds = String(v).match(/\d{4}-\d{2}-\d{2}/g) || [];
   if (!ds.length) { L.push('  Misal: 2026-12-25 (ek line me ek date)'); return L.join('\n'); }
@@ -3488,7 +3277,6 @@ auto('time-until', 'Time until', 'Dates do - har date tak kitne din baaki, aaj s
   L.push('Yaad rakho: ye aaj ki tareekh se gina hai (aapke device ka time).');
   return L.join('\n');
 });
-
 auto('day-of-year', 'Day of year and week', 'Date do - saal ka kaunsa din, kaunsa hafta, aur kitne din baaki.', v => {
   const t = String(v), L = ['Day of year and week:'], ds = t.match(/\d{4}-\d{2}-\d{2}/g) || [];
   if (!ds.length) { L.push('  Misal: 2026-12-12'); return L.join('\n'); }
@@ -3506,7 +3294,6 @@ auto('day-of-year', 'Day of year and week', 'Date do - saal ka kaunsa din, kauns
   L.push('Yaad rakho: hafta number andaza hai (ISO ka niyam thoda alag hota hai).');
   return L.join('\n');
 });
-
 auto('age-calc', 'Age calculator', 'Janm tareekh do - saal, mahine aur din me umar.', v => {
   const t = String(v), L = ['Age calculator:'];
   const d = (t.match(/\d{4}-\d{2}-\d{2}/) || [])[0];
@@ -3526,7 +3313,6 @@ auto('age-calc', 'Age calculator', 'Janm tareekh do - saal, mahine aur din me um
   L.push('Yaad rakho: ye device ki tareekh se gina hai.');
   return L.join('\n');
 });
-
 auto('hindi-words', 'Number in Hindi words', 'Number do - Hindi shabdon me likha hua roop (rupaye likhne ke liye).', v => {
   const t = String(v).replace(/[^0-9]/g, ''), L = ['Number in Hindi words:'];
   if (!t || t.length > 9) { L.push('  Number do (9 ank tak), jaise 12500'); return L.join('\n'); }
@@ -3547,7 +3333,6 @@ auto('hindi-words', 'Number in Hindi words', 'Number do - Hindi shabdon me likha
   L.push('Yaad rakho: ye Indian system (hazaar, lakh, crore) hai - cheques aur receipt ke liye.');
   return L.join('\n');
 });
-
 auto('roman-numeral', 'Roman numerals', 'Number do (1-3999) - Roman roop, aur Roman se number bhi.', v => {
   const t = String(v).trim().toUpperCase(), L = ['Roman numerals:'];
   const map = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
@@ -3572,7 +3357,6 @@ auto('roman-numeral', 'Roman numerals', 'Number do (1-3999) - Roman roop, aur Ro
   L.push('Yaad rakho: Roman me 3999 ke baad koi standard roop nahi hota.');
   return L.join('\n');
 });
-
 auto('base-convert', 'Number base convert', 'Number do - decimal, binary, hex aur octal, sab roop.', v => {
   const t = String(v).trim(), L = ['Number base convert:'];
   let n = NaN;
@@ -3589,7 +3373,6 @@ auto('base-convert', 'Number base convert', 'Number do - decimal, binary, hex au
   L.push('Yaad rakho: colours me hex 6 ank ka hota hai (jaise #1F6F5C).');
   return L.join('\n');
 });
-
 auto('text-diff', 'Text diff summary', 'Do text do ("===" line se alag) - kaunsi line judi aur kaunsi hati.', v => {
   const parts = String(v).split(/^\s*={3,}\s*$/m), L = ['Text diff summary:'];
   if (parts.length < 2) { L.push('  Pehla text, phir === line, phir doosra text.'); return L.join('\n'); }
@@ -3605,7 +3388,6 @@ auto('text-diff', 'Text diff summary', 'Do text do ("===" line se alag) - kaunsi
   L.push('Yaad rakho: ye poori line milata hai; ek akshar ka farq poori line nayi dikhegi.');
   return L.join('\n');
 });
-
 auto('replace-preview', 'Find replace preview', 'Text | dhoondo | badlo - kitni jagah badla jayega, aur naya text.', v => {
   const p = String(v).split('|').map(s => s.trim()), L = ['Find replace preview:'];
   if (p.length < 3) { L.push('  Format: poora text | dhoondne wala | naya'); return L.join('\n'); }
@@ -3620,7 +3402,6 @@ auto('replace-preview', 'Find replace preview', 'Text | dhoondo | badlo - kitni 
   L.push('Yaad rakho: ye sirf dikhata hai; asli file me badalna aapka kaam hai.');
   return L.join('\n');
 });
-
 auto('line-numbers', 'Add line numbers', 'Text paste karo - har line ke aage number lag jayega, code review ke liye.', v => {
   const rows = String(v).split('\n');
   const L = ['Add line numbers:'];
@@ -3631,10 +3412,8 @@ auto('line-numbers', 'Add line numbers', 'Text paste karo - har line ke aage num
   L.push('  Lines: ' + rows.length);
   return L.join('\n');
 });
-
 </script>
 <script>
-/* Zama OS - batch 23: new unique rows #157-#165 */
 auto('csv-to-json', 'CSV to JSON', 'CSV paste karo - JSON array ban jayega (quoted commas bhi sambhalta hai).', v => {
   const rows = lines(v), L = ['CSV to JSON:'];
   if (rows.length < 2) { L.push('  Pehli line header, uske baad data.'); return L.join('\n'); }
@@ -3656,7 +3435,6 @@ auto('csv-to-json', 'CSV to JSON', 'CSV paste karo - JSON array ban jayega (quot
   L.push('Yaad rakho: numbers bhi text rahenge; JSON me number chahiye to quotes hatao.');
   return L.join('\n');
 });
-
 auto('tsv-to-csv', 'TSV to CSV', 'Tab wali lines paste karo - CSV ban jayegi, comma wale text safe rahenge.', v => {
   const rows = String(v).split('\n').filter(l => l.trim()), L = ['TSV to CSV:'];
   if (!rows.length) { L.push('  Tab se alag ki hui lines do.'); return L.join('\n'); }
@@ -3668,7 +3446,6 @@ auto('tsv-to-csv', 'TSV to CSV', 'Tab wali lines paste karo - CSV ban jayegi, co
   L.push('Yaad rakho: Excel se copy karke paste karo to tab apne aap aate hain.');
   return L.join('\n');
 });
-
 auto('column-sum', 'Column sum', 'Number lines ya column do - jod, ginti, average aur sabse bada.', v => {
   const t = String(v), L = ['Column sum:'];
   const nums = (t.match(/-?\d+(\.\d+)?/g) || []).map(Number);
@@ -3683,7 +3460,6 @@ auto('column-sum', 'Column sum', 'Number lines ya column do - jod, ginti, averag
   L.push('Yaad rakho: har number gina jata hai, chahe line me kuch aur bhi ho.');
   return L.join('\n');
 });
-
 auto('stats-basic', 'Average median min max', 'Number lines do - average, beech ka (median) aur range.', v => {
   const nums = (String(v).match(/-?\d+(\.\d+)?/g) || []).map(Number);
   const L = ['Average median min max:'];
@@ -3700,7 +3476,6 @@ auto('stats-basic', 'Average median min max', 'Number lines do - average, beech 
   L.push('Yaad rakho: ek bada number average ko upar kheench leta hai - median us waqt sach batata hai.');
   return L.join('\n');
 });
-
 auto('checklist-maker', 'Checklist maker', 'Kaam ki lines do - tick karne wali checklist ban jayegi (markdown).', v => {
   const items = lines(v).map(x => x.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean);
   const L = ['Checklist maker:'];
@@ -3712,7 +3487,6 @@ auto('checklist-maker', 'Checklist maker', 'Kaam ki lines do - tick karne wali c
   L.push('Yaad rakho: markdown me copy karo to tick ho jayega; yahan sirf list banti hai.');
   return L.join('\n');
 });
-
 auto('readability', 'Readability check', 'Paragraph paste karo - vakya ki lambai aur mushkil shabd, aasan bhasha ke liye.', v => {
   const t = String(v).trim(), L = ['Readability check:'];
   if (!t) { L.push('  Text khaali hai.'); return L.join('\n'); }
@@ -3730,7 +3504,6 @@ auto('readability', 'Readability check', 'Paragraph paste karo - vakya ki lambai
   L.push('Yaad rakho: ye ginti se andaza hai; padhne wale se poochhna sabse sach hai.');
   return L.join('\n');
 });
-
 auto('spacing-cleanup', 'Spacing cleanup', 'Text paste karo - double space, extra blank line aur line ke aakhir ka space hat jayega.', v => {
   const t = String(v), L = ['Spacing cleanup:'];
   if (!t.trim()) { L.push('  Text khaali hai.'); return L.join('\n'); }
@@ -3743,7 +3516,6 @@ auto('spacing-cleanup', 'Spacing cleanup', 'Text paste karo - double space, extr
   L.push('Yaad rakho: ye sirf khali jagah theek karta hai; shabd nahi badalta.');
   return L.join('\n');
 });
-
 auto('wrap-lines', 'Wrap lines', 'Text aur width do - har line tay lambai par tootegi (message ke liye).', v => {
   const t = String(v), L = ['Wrap lines:'];
   const width = Number((t.match(/\b(\d{2,3})\b\s*$/) || [])[1] || 60);
@@ -3763,7 +3535,6 @@ auto('wrap-lines', 'Wrap lines', 'Text aur width do - har line tay lambai par to
   L.push('Yaad rakho: ye shabd ke beech todta hai, shabd ke andar nahi.');
   return L.join('\n');
 });
-
 auto('heading-outline', 'Heading outline', 'Markdown ya HTML ke heading do - outline aur level ki ginti.', v => {
   const t = String(v), L = ['Heading outline:'], heads = [];
   t.split('\n').forEach(l => { const m = l.match(/^(#{1,6})\s+(.+)$/); if (m) heads.push({ lv: m[1].length, t: m[2].trim() }); });
@@ -3780,11 +3551,9 @@ auto('heading-outline', 'Heading outline', 'Markdown ya HTML ke heading do - out
   if (skip) L.push('  Dhyan: ek jagah level chhoot gaya (H2 ke baad H4) - beech ka heading jodo.');
   return L.join('\n');
 });
-
 </script>
+<script src="auto24.js"></script>
 <script>
-/* Zama OS - working rules (rulebook). Ye sirf batata hai Zama OS kaise chalta hai;
-   ye koi naya haq, paisa ya publish karne ki ijazat nahi deta. */
 const RULES = [
   { n: 'Pehle sabooot, phir baat', d: 'Koi cheez "ho gaya" tabhi likhega jab uska sabooot ho. Dashboard par har raay ke neeche "evidence: N sources" dikhta hai. Sabooot na ho to seedha likhega "report nahi hai" - khud se kahani nahi banayega.' },
   { n: 'Raay alag, kaam alag', d: 'Raay deta hai, kaam khud nahi karta. Publish, delete, payment ya kisi ka account badalne ka koi button hi nahi hai. Aisa kaam aapke haath me rehta hai - woh aap dabate ho.' },
@@ -3820,10 +3589,8 @@ function renderRules(app) {
   no.appendChild(h('div', 'muted', 'publish karna, delete karna, paisa kharch karna, booking, billing badalna, kisi ka account ya password badalna, aapka data kisi provider ko bhejna.'));
   app.appendChild(no);
 }
-
 </script>
 <script>
-/* Zama OS - shell, dashboard, sections */
 function seedLog() {
   save('tools', TOOLS.length);
   if (store('log', null)) return;
@@ -3871,7 +3638,6 @@ function renderTools(app) {
     app.appendChild(grid);
   });
 }
-
 const ROUTES = [
   { id: 'book', words: ['kitab', 'book', 'cover', 'details', 'library me daalna', 'metadata'], label: 'Book kit' },
   { id: 'pdf-preflight', words: ['pdf', 'file check', 'kharab file', '0 kb', 'preflight'], label: 'PDF preflight' },
@@ -3899,7 +3665,6 @@ function brainPick(q) {
   return ROUTES.map(r => { let s = 0; r.words.forEach(w => { if (t.includes(w)) s += w.length; }); return { r, s }; })
     .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3).map(x => x.r);
 }
-
 function brainAdvice(q) {
   const t = String(q || '').toLowerCase();
   const out = [];
@@ -3930,7 +3695,6 @@ function brainAdvice(q) {
   }
   return out;
 }
-
 function renderBrain(app) {
   const wrap = h('div', 'box');
   wrap.appendChild(h('b', '', 'Brain - kya karna hai?'));
@@ -3985,7 +3749,6 @@ function renderBrain(app) {
   wrap.appendChild(chips); wrap.appendChild(go);
   app.appendChild(wrap);
 }
-
 function renderDash(app, projectsOnly) {
   seedLog();
   const items = store('dash', DASH);
@@ -4035,7 +3798,6 @@ function renderDash(app, projectsOnly) {
   if (broken) app.appendChild(h('p', 'muted', broken + ' project broken hai - status badal kar Live karo jab theek ho jaye.'));
   save('summary', { live: live, pending: pending, broken: broken, tools: TOOLS.length, todo: todo, projects: items.length, plans: !!(store('plan', null) || store('examPlan', null) || store('queue', null)), at: Date.now() });
 }
-
 const PLANNED = [
   { n: 'Roman spelling line', why: 'Urdu se Roman transliteration engine chahiye' },
   { n: 'Search gap list', why: 'library ke search log ka access chahiye' },
@@ -4051,8 +3813,6 @@ const PLANNED = [
   { n: 'Mixed content', why: 'cross-origin page fetch block hai - server chahiye' },
   { n: 'Backup age check', why: 'agle batch me (folder picker)' }
 ];
-
-
 const PROJECT_WORK = {
   'Husaini Library': { live: ['pdf-preflight', 'category-suggest', 'post-draft', 'curriculum-gaps', 'section-zero', 'weekly-report', 'dupes'], pending: ['Search gap list - search log chahiye', 'Unfinished readers - reader data chahiye'] },
   'Husaini Library (Vercel copy)': { live: ['weekly-report'], pending: ['Deploy limit ka status - Vercel API chahiye'] },
@@ -4069,7 +3829,6 @@ const PROJECT_WORK = {
   'Bio site': { live: ['watcher'], pending: [] },
   '@themoralstory_ai': { live: [], pending: ['Paused hai - kuch nahi chal raha'] }
 };
-
 const PROJECT_CONTROLS = {
   'Husaini Library': ['Nayi kitab library per publish karna - admin login chahiye', 'Book delete karna - admin login chahiye'],
   'Husaini Library (Vercel copy)': ['Vercel deploy chalana - token chahiye'],
@@ -4086,7 +3845,6 @@ const PROJECT_CONTROLS = {
   'Bio site': ['Naya page publish karna - GitHub token chahiye'],
   '@themoralstory_ai': ['Paused hai - control jaan-boojh kar band hai']
 };
-
 function toolName(id) { const t = TOOLS.find(x => x.id === id) || AUTOS.find(a => a.id === id); return t ? t.name : id; }
 function renderProject(app, key) {
   const items = store('dash', DASH);
@@ -4139,7 +3897,6 @@ function renderProject(app, key) {
   if (!pend.length) app.appendChild(h('p', 'muted', 'Sab control jo yahan ban sakte the, ban gaye.'));
   pend.forEach(t => app.appendChild(h('div', 'muted', '\u2022 ' + t)));
 }
-
 function renderProjects(app) {
   app.appendChild(h('h1', '', 'Projects'));
   app.appendChild(h('p', 'sub', 'Har project, uska status aur link. Status badalne se kuch chalta ya rukta nahi.'));
@@ -4219,15 +3976,12 @@ function renderLog(app) {
 }
 if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
 window.addEventListener('hashchange', route);
-
 </script>
 <script>
-/* Zama OS - boot */
 (function () {
   if (!location.hash || location.hash === '#') location.hash = '#/';
   route();
 })();
-
 </script>
 </body>
-    </html>
+  </html>
