@@ -42,20 +42,20 @@ html,body{margin:0;background:transparent;color:var(--text);font:14px/1.4 -apple
 <script>
 (function () {
   function get(k, d) { try { var v = localStorage.getItem('zt.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  var D = get('dash', []);
-  var live = D.filter(function (p) { return p.s === 'Live'; }).length;
-  var pend = D.filter(function (p) { return p.s === 'Pending'; }).length;
-  var brk = D.filter(function (p) { return p.s === 'Broken'; }).length;
+  var D = get('dash', []), S = get('summary', null);
+  var live = S ? S.live : D.filter(function (p) { return p.s === 'Live'; }).length;
+  var pend = S ? S.pending : D.filter(function (p) { return p.s === 'Pending'; }).length;
+  var brk = S ? S.broken : D.filter(function (p) { return p.s === 'Broken'; }).length;
   document.getElementById('live').textContent = live;
   document.getElementById('pend').textContent = pend;
   document.getElementById('brk').textContent = brk;
-  document.getElementById('tools').textContent = (get('tools', 10)) + ' tools';
+  document.getElementById('tools').textContent = (S ? S.tools : get('tools', 10)) + ' tools';
   var today = new Date(), ds = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   var n = 0, plan = get('plan', null), exam = get('examPlan', null), q = get('queue', null);
   if (plan) n += plan.items.filter(function (i) { return i.date === ds && !i.done; }).length;
   if (exam) n += exam.items.filter(function (i) { return i.date === ds && !i.done; }).length ? 1 : 0;
   if (q) n += Math.max(0, q.target - (q.day === ds ? q.doneToday : 0)) ? 1 : 0;
-  document.getElementById('todo').textContent = D.length ? (n ? n + ' kaam baaki' : 'sab done') : 'set karo';
+  document.getElementById('todo').textContent = S ? (S.todo ? S.todo + ' kaam baaki' : 'sab done') : (D.length ? (n ? n + ' kaam baaki' : 'sab done') : 'Zama OS kholo');
   var s = get('siteResults', {}), urls = Object.keys(s), down = urls.filter(function (u) { return !s[u].ok; });
   document.getElementById('sites').textContent = urls.length ? (down.length ? down.length + ' down' : urls.length + ' up') : 'check nahi hua';
   var bad = brk > 0 || down.length > 0;
