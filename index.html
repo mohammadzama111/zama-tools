@@ -188,10 +188,15 @@ function drawThumb(cv, big, channel, sub) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(232,192,106,.35)'; ctx.lineWidth = 8; ctx.strokeRect(28, 28, W - 56, H - 56);
   // dome + minarets
-  ctx.fillStyle = 'rgba(232,192,106,.16)';
-  ctx.beginPath(); ctx.arc(W * .8, H * .46, 120, Math.PI, 0); ctx.lineTo(W * .8 + 120, H * .78); ctx.lineTo(W * .8 - 120, H * .78); ctx.closePath(); ctx.fill();
-  ctx.fillRect(W * .8 - 150, H * .3, 16, H * .48); ctx.fillRect(W * .8 + 134, H * .3, 16, H * .48);
-  ctx.beginPath(); ctx.arc(W * .8, H * .3, 10, 0, Math.PI * 2); ctx.fill();
+  const glow = ctx.createRadialGradient(W * .8, H * .5, 20, W * .8, H * .5, 330);
+  glow.addColorStop(0, 'rgba(232,192,106,.16)'); glow.addColorStop(1, 'rgba(232,192,106,0)');
+  ctx.fillStyle = glow; ctx.fillRect(W * .4, 0, W * .6, H);
+  ctx.fillStyle = 'rgba(232,192,106,.22)';
+  ctx.beginPath(); ctx.moveTo(W * .8 - 118, H * .78); ctx.lineTo(W * .8 - 118, H * .5); ctx.quadraticCurveTo(W * .8, H * .18, W * .8 + 118, H * .5); ctx.lineTo(W * .8 + 118, H * .78); ctx.closePath(); ctx.fill();
+  ctx.fillRect(W * .8 - 152, H * .36, 14, H * .42); ctx.fillRect(W * .8 + 138, H * .36, 14, H * .42);
+  ctx.beginPath(); ctx.arc(W * .8 - 145, H * .34, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W * .8 + 145, H * .34, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(W * .8, H * .17, 12, 0, Math.PI * 2); ctx.fill();
   // moon
   ctx.fillStyle = 'rgba(232,192,106,.9)'; ctx.beginPath(); ctx.arc(W * .9, H * .16, 34, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#0b2b21'; ctx.beginPath(); ctx.arc(W * .9 - 16, H * .16 - 8, 30, 0, Math.PI * 2); ctx.fill();
@@ -219,7 +224,9 @@ reg('video', 'Video kit', 'Building tools', 'tool', 'Title ideas, thumbnail PNG,
   const out = h('div', 'out'); box2.appendChild(out);
   go.onclick = () => {
     const text = topic.value.trim(); if (!text) { topic.focus(); return; }
-    const k = titleCase(keywords(text, 1)[0] || text.split(' ').slice(0, 3).join(' '));
+    const topicText = text.split(/[:\n.\u0964]/)[0].trim();
+    let k = titleCase(topicText.split(/\s+/).slice(0, 4).join(' '));
+    if (k.length < 4) k = titleCase(keywords(text, 1)[0] || text.slice(0, 24));
     const hooks = ch.value === 'Islam Ki Tareekh' ? HOOKS_TAREEKH : HOOKS;
     const titles = hooks.map(f => f(k));
     out.innerHTML = '';
@@ -239,8 +246,8 @@ reg('video', 'Video kit', 'Building tools', 'tool', 'Title ideas, thumbnail PNG,
       out.appendChild(h('ul', 'list')).appendChild(li);
     });
     // thumbnail
-    const words2 = keywords(text, 4).map(titleCase);
-    const big = words2.slice(0, 3).join(' ') || k;
+    const words2 = topicText.split(/\s+/).filter(w => w.length > 2).slice(0, 3).map(titleCase);
+    const big = words2.join(' ') || k;
     const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
     drawThumb(cv, big, ch.value, '');
     const wrap = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', 'Thumbnail (1280x720)'));
