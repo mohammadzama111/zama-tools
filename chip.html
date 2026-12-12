@@ -55,7 +55,7 @@ html,body{margin:0;background:transparent;color:var(--text);font:14px/1.4 -apple
   if (plan) n += plan.items.filter(function (i) { return i.date === ds && !i.done; }).length;
   if (exam) n += exam.items.filter(function (i) { return i.date === ds && !i.done; }).length ? 1 : 0;
   if (q) n += Math.max(0, q.target - (q.day === ds ? q.doneToday : 0)) ? 1 : 0;
-  document.getElementById('todo').textContent = S ? (S.todo ? S.todo + ' kaam baaki' : 'sab done') : (D.length ? (n ? n + ' kaam baaki' : 'sab done') : 'Zama OS kholo');
+  document.getElementById('todo').textContent = S ? (S.todo ? S.todo + ' kaam baaki' : (S.plans ? 'sab done' : 'set karo')) : (D.length ? (n ? n + ' kaam baaki' : 'sab done') : 'Zama OS kholo');
   var s = get('siteResults', {}), urls = Object.keys(s), down = urls.filter(function (u) { return !s[u].ok; });
   document.getElementById('sites').textContent = urls.length ? (down.length ? down.length + ' down' : urls.length + ' up') : 'check nahi hua';
   var bad = brk > 0 || down.length > 0;
