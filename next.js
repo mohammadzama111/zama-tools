@@ -1,8 +1,8 @@
 /* Zama OS - batch loader: naye auto files yahan jodo (index.html chhota rakhne ke liye).
    Har file sirf ek baar load hoti hai - pehle se tag ho to dobara nahi. */
 (function () {
-  var BUILD = '4ce4c8cc';  /* build.py rewrites this from the files ka content hash */
-  var files = ['auto59.js', 'auto60.js', 'auto61.js', 'auto62.js', 'auto63.js', 'auto64.js', 'auto65.js', 'auto66.js', 'auto67.js', 'auto68.js', 'auto69.js', 'auto70.js', 'auto71.js', 'auto72.js', 'auto73.js', 'auto74.js', 'auto75.js', 'auto76.js', 'auto77.js', 'auto78.js', 'auto79.js', 'auto80.js', 'auto81.js', 'auto82.js'];
+  var BUILD = '89f84932';  /* build.py rewrites this from the files ka content hash */
+  var files = ['auto59.js', 'auto60.js', 'auto61.js', 'auto62.js', 'auto63.js', 'auto64.js', 'auto65.js', 'auto66.js', 'auto67.js', 'auto68.js', 'auto69.js', 'auto70.js', 'auto71.js', 'auto72.js', 'auto73.js', 'auto74.js', 'auto75.js', 'auto76.js', 'auto77.js', 'auto78.js', 'auto79.js', 'auto80.js', 'auto81.js', 'auto82.js', 'auto83.js'];
   var tags = '';
   for (var i = 0; i < files.length; i++) {
     var f = files[i];
