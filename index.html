@@ -3816,7 +3816,7 @@ function renderDash(app, projectsOnly) {
   if (!projectsOnly) app.appendChild(h('h1', '', 'Dashboard'));
   app.appendChild(h('p', 'sub', 'Aapka poora system - projects, tools, automation aur sites ek jagah.'));
   const st = h('div', 'stat');
-  if (!projectsOnly) [['Projects', items.length], ['Live', live], ['Tools', toolTotal().toLocaleString('en-IN')], ['Aaj baaki', brief.length ? todo : '\u2014']].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
+  if (!projectsOnly) [['Projects', items.length], ['Live', live], ['Tools', toolTotal().toLocaleString('en-IN')], ['Baaki', brief.length ? todo : '\u2014']].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
   if (!projectsOnly) {
     const liveNames = items.filter(i => i.s === 'Live').map(i => i.n);
     const noLink = items.filter(i => i.s === 'Live' && !i.u).map(i => i.n);
