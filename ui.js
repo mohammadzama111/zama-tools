@@ -48,7 +48,8 @@ var ZUI = (function () {
   }
   var INDEX = null;
   function index() {
-    if (INDEX) return INDEX;
+    /* tools baad me load hote hain (next.js batches) - list badhne par index dobara banao */
+    if (INDEX && INDEX.length >= AUTOS.length) return INDEX;
     INDEX = AUTOS.map(function (a) {
       var n = norm(a.name), d = norm(a.desc);
       var extra = '';
@@ -56,6 +57,24 @@ var ZUI = (function () {
       return { id: a.id, name: a.name, desc: a.desc, n: n, d: d, all: n + ' ' + d + ' ' + extra };
     });
     return INDEX;
+  }
+  /* Auto-pick: jo tool pehle use kiya, wahi sawal dobara likhne par upar aata hai. */
+  function useCount() { var u = store('use', {}); return u && typeof u === 'object' ? u : {}; }
+  function bumpUse(id) { if (!id) return; var u = useCount(); u[id] = (u[id] || 0) + 1; save('use', u); }
+  function qmap() { var m = store('qmap', {}); return m && typeof m === 'object' ? m : {}; }
+  function learn(q, id) {
+    var k = norm(q); if (!k || !id) return;
+    bumpUse(id);
+    var m = qmap(), l = m[k] || [];
+    m[k] = [id].concat(l.filter(function (x) { return x !== id; })).slice(0, 5);
+    save('qmap', m);
+  }
+  function boost(q, id) {
+    var b = 0, l = qmap()[norm(q)];
+    if (l) { var i = l.indexOf(id); if (i === 0) b += 10; else if (i > 0) b += 5 - i; }
+    var u = useCount()[id] || 0;
+    if (u) b += Math.min(5, Math.round(Math.log(u + 1) * 2));
+    return b;
   }
   function search(q) {
     var words = norm(q).split(' ').filter(Boolean);
@@ -79,7 +98,7 @@ var ZUI = (function () {
         if (!best) { ok = false; return; }
         score += best;
       });
-      if (ok) hits.push({ t: t, s: score });
+      if (ok) hits.push({ t: t, s: score + boost(q, t.id) });
     });
     hits.sort(function (a, b) { return b.s - a.s || a.t.name.length - b.t.name.length; });
     return hits.slice(0, 24).map(function (x) { return x.t; });
@@ -167,14 +186,19 @@ var ZUI = (function () {
       hint.appendChild(h('p', 'muted', hits.length ? hits.length + ' tool mile - kholne ke liye tap karo' : 'Kuch nahi mila. Doosra shabd try karo, jaise "paisa", "sehat", "git".'));
       if (!hits.length) return;
       var g = h('div', 'grid two');
-      hits.forEach(function (a) { g.appendChild(card(a)); });
+      hits.forEach(function (a, i) {
+        var c = card(a);
+        if (i === 0) { var rr = c.querySelector('.zrow'); if (rr) rr.appendChild(h('i', 'pill zfav', 'Top pick')); }
+        c.addEventListener('click', function () { learn(q, a.id); });
+        g.appendChild(c);
+      });
       res.appendChild(g);
     }
     input.addEventListener('input', run);
     input.addEventListener('search', run);
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var hits = search(input.value); if (hits.length) location.hash = '#/auto/' + hits[0].id; } });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var hits = search(input.value); if (hits.length) { learn(input.value, hits[0].id); location.hash = '#/auto/' + hits[0].id; } } });
     box.zRepaint = paintFavs;
     return box;
   }
-  return { search: search, searchBlock: searchBlock, starButton: starButton, pushRecent: pushRecent, isFav: isFav, toggleFav: toggleFav, favs: favs, recent: recent, index: index };
+  return { search: search, searchBlock: searchBlock, starButton: starButton, pushRecent: pushRecent, isFav: isFav, toggleFav: toggleFav, favs: favs, recent: recent, index: index, learn: learn, bumpUse: bumpUse };
 })();
