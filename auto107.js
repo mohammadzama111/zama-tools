@@ -235,7 +235,7 @@ auto('school-route-safety', 'School ka raasta', 'Bachche ke school aane-jaane ka
   L.push('  - Beech me koi dukaan/school jahan bachcha ruk sakta hai (safe stop)?');
   L.push('  - Raaste me koi sunsaan jagah, kutta, ya nirman ka kaam?');
   L.push('');
-  L.push('Bachche ko sikhао (2-3 baar saath chal kar):');
+  L.push('Bachche ko sikhao (2-3 baar saath chal kar):');
   L.push('  1. Ek hi raasta roz - naya shortcut nahi.');
   L.push('  2. Sadak cross karte waqt pehle baayein, phir daayein, phir baayein dekho; phone jeb me.');
   L.push('  3. Kisi anjaan ki gaadi ya "chalo main chhod deta hoon" par kabhi nahi.');
@@ -297,7 +297,7 @@ auto('exam-anxiety-steps', 'Exam me ghabrahat', 'Paper se pehle ya beech me ghab
   const L = ['Exam ki ghabrahat' + (when ? ' | ' + when : '') + ':', ''];
   L.push('Paper se pehle (ghar par):');
   L.push('  1. 4-7-8 saans: 4 ginti tak naak se saans lo, 7 tak roko, 8 tak munh se chhodo. 5 baar.');
-  L.push('  2. 10 minute tez chalо - dimaag ki ghabrahat shareer se nikalti hai.');
+  L.push('  2. 10 minute tez chalo - dimaag ki ghabrahat shareer se nikalti hai.');
   L.push('  3. Apne aap se bolo: "maine taiyari ki hai, jo aata hai wo likh dunga." Lambi soch band karo.');
   L.push('  4. Phone door rakho - doosron ka "kitna padha" sunna ghabrahat badhata hai.');
   L.push('  5. Raat ko 7-8 ghante sona - neend ki kami hi sabse badi wajah hoti hai.');
