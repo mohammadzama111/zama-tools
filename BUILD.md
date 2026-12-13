@@ -33,3 +33,12 @@ page and reading the `ui.js?v=<stamp>` hash, then check the actual text in a pho
 - Chains, schedules, auto-pick (search ranking): automation agent.
 - Before editing a shared file (`ui.js`, `os.js`, `index.html`), check the commit history for the
   other agent's recent change and coordinate instead of overwriting it.
+
+## Rules that must not regress
+
+- Never publish a book count unless it matches the Husaini Library itself. The library's own data
+  file (`/data/books.154b325a07.json`) and its homepage are the source of truth (1,320 approved on
+  13 Dec 2026). Any number shown in Zama OS carries the date it was read, so a stale snapshot cannot
+  read as current. No generated caption or post may print a count.
+- Every displayed figure is either true or clearly a placeholder. Tool counts come from
+  `toolTotal()` only, never a hardcoded number.
