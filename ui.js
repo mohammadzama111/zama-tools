@@ -135,10 +135,12 @@ var ZUI = (function () {
     input.setAttribute('enterkeyhint', 'search');
     box.appendChild(input);
     chips(box, input);
+    var hint = h('div');
+    box.appendChild(hint);
     var res = h('div', 'zres');
     box.appendChild(res);
-    var favRow = h('div'), recRow = h('div'), hint = h('div');
-    box.appendChild(hint); box.appendChild(favRow); box.appendChild(recRow);
+    var favRow = h('div'), recRow = h('div');
+    box.appendChild(favRow); box.appendChild(recRow);
     function paintFavs() {
       favRow.innerHTML = ''; recRow.innerHTML = '';
       var f = favs().map(byId).filter(Boolean);
