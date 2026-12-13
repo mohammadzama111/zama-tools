@@ -1,4 +1,4 @@
-# 111 scripts, generated 2026-12-13 by build.py - do not edit by hand
+# 112 scripts, generated 2026-12-13 by build.py - do not edit by hand
 auto2.js
 auto3.js
 auto4.js
@@ -55,6 +55,7 @@ auto54.js
 auto55.js
 auto56.js
 auto57.js
+next.js
 auto58.js
 auto59.js
 ui.js
