@@ -3644,7 +3644,7 @@ function renderRules(app) {
   app.appendChild(no);
 }
 </script>
-<script src="ui.js?v=279209d1"></script>
+<script src="ui.js?v=c89e98d7"></script>
 <script>
 function seedLog() {
   save('tools', TOOLS.length);
@@ -3824,7 +3824,7 @@ function renderDash(app, projectsOnly) {
     app.appendChild(h('p', 'muted', 'Tools ' + toolTotal().toLocaleString('en-IN') + ' - wahi ginti jo Automate tab par hai.'));
     if (noLink.length) app.appendChild(h('p', 'muted', 'Link nahi hai: ' + noLink.join(', ') + ' - inka "Live" tumhare apne status par hai, site khud jaanch nahi kar sakti.'));
     if (!brief.length) app.appendChild(h('p', 'muted', 'Aaj baaki "\u2014" hai kyunki koi plan set nahi hai - Upload planner ya Exam plan banao, phir yahan ginti aayegi.'));
-    else app.appendChild(h('p', 'muted', 'Aaj baaki ' + todo + ': ' + brief.map(b => b.k + ' - ' + b.v).join(' | ')));
+    else app.appendChild(h('p', 'muted', 'Baaki kaam ' + todo + ': ' + brief.map(b => b.k + ' - ' + b.v).join(' | ')));
   }
   app.appendChild(st);
   if (!projectsOnly) renderBrain(app);
@@ -4057,4 +4057,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-         </html>
+  </html>
