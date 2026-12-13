@@ -138,6 +138,13 @@ auto('percent-of-total', 'Percent of total', 'Name | number lines do - har ek ka
 auto('csv-dupe-keys', 'CSV duplicate keys', 'CSV do - pehle column (key) me jo do baar aaya, woh milega.', v => {
   const rows = lines(v), L = ['CSV duplicate keys:'];
   if (rows.length < 2) { L.push('  Pehli line header, uske baad data.'); return L.join('\n'); }
+  /* wakya vs data: CSV me pehli line me comma hona chahiye. Warna "Key column: <poora wakya>"
+     dikhta tha aur user ko lagta tha app ne galat samjha - saaf batao ki data chahiye. */
+  if (!rows[0].includes(',')) {
+    return 'CSV duplicate keys:\n' +
+      '  Yeh data nahi, wakya (sentence) lagta hai - isliye koi key column nahi banaya.\n' +
+      '  Neeche "Data (optional)" box me asli CSV paste karo: pehli line header, comma se alag.';
+  }
   const head = rows[0].split(',').map(s => s.trim()), map = {};
   rows.slice(1).forEach((r, i) => {
     const key = (r.split(',')[0] || '').trim().toLowerCase();
