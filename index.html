@@ -3653,10 +3653,11 @@ function seedLog() {
   addLog('Batch 1 ke 10 tools add hue');
   addLog('Dashboard me projects daale gaye');
 }
+function toolTotal() { return (typeof AUTOS !== 'undefined' && AUTOS.length) ? AUTOS.length : TOOLS.length; }
 function tabOf() { const raw = (location.hash || '#/').replace(/^#\/?/, ''); const p = raw.split('/'); return { tab: p[0] || 'dash', id: p[1] || '' }; }
 function setTabs(tab) {
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
-  document.getElementById('tag').textContent = TOOLS.length + ' tools';
+  document.getElementById('tag').textContent = toolTotal().toLocaleString('en-IN') + ' tools';
 }
 function route() {
   const { tab, id } = tabOf();
@@ -3683,7 +3684,7 @@ function renderTool(app, id) {
 }
 function renderTools(app) {
   app.appendChild(h('h1', '', 'Tools'));
-  app.appendChild(h('p', 'sub', TOOLS.length + ' tools batch 1 me. Har tool phone per chalta hai, koi login nahi.'));
+  app.appendChild(h('p', 'sub', TOOLS.length + ' batch-1 tools yahan hain. Baaki ' + toolTotal().toLocaleString('en-IN') + ' automations Automate tab me hain - wahan search box se naam ya kaam se dhoondo. Sab phone per chalte hain, koi login nahi.'));
   KIND_ORDER.forEach(kind => {
     const group = TOOLS.filter(t => t.kind === kind);
     if (!group.length) return;
@@ -3815,7 +3816,15 @@ function renderDash(app, projectsOnly) {
   if (!projectsOnly) app.appendChild(h('h1', '', 'Dashboard'));
   app.appendChild(h('p', 'sub', 'Aapka poora system - projects, tools, automation aur sites ek jagah.'));
   const st = h('div', 'stat');
-  if (!projectsOnly) [['Projects', items.length], ['Live', live], ['Tools', TOOLS.length], ['Aaj baaki', todo]].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
+  if (!projectsOnly) [['Projects', items.length], ['Live', live], ['Tools', toolTotal().toLocaleString('en-IN')], ['Aaj baaki', brief.length ? todo : '\u2014']].forEach(x => { const d = h('div'); d.appendChild(h('b', '', String(x[1]))); d.appendChild(h('span', '', x[0])); st.appendChild(d); });
+  if (!projectsOnly) {
+    const liveNames = items.filter(i => i.s === 'Live').map(i => i.n);
+    const noLink = items.filter(i => i.s === 'Live' && !i.u).map(i => i.n);
+    app.appendChild(h('p', 'muted', 'Projects ' + items.length + ' me se ' + live + ' live: ' + (liveNames.length ? liveNames.join(', ') : 'koi nahi') + '. ' + pending + ' pending, ' + broken + ' broken.'));
+    app.appendChild(h('p', 'muted', 'Tools ' + toolTotal().toLocaleString('en-IN') + ' - wahi ginti jo Automate tab par hai.'));
+    if (noLink.length) app.appendChild(h('p', 'muted', 'Link nahi hai: ' + noLink.join(', ') + ' - inka "Live" tumhare apne status par hai, site khud jaanch nahi kar sakti.'));
+    if (!brief.length) app.appendChild(h('p', 'muted', 'Aaj baaki "\u2014" hai kyunki koi plan set nahi hai - Upload planner ya Exam plan banao, phir yahan ginti aayegi.'));
+  }
   app.appendChild(st);
   if (!projectsOnly) renderBrain(app);
   if (!projectsOnly) app.appendChild(h('h3', '', 'Aaj ka kaam'));
@@ -3851,7 +3860,7 @@ function renderDash(app, projectsOnly) {
   add.onclick = () => { const n = prompt('Project ka naam?'); if (!n) return; const u = prompt('Link (khali chhod sakte ho)') || ''; const a = store('dash', DASH); a.push({ n, u, s: 'Pending', note: '' }); save('dash', a); route(); };
   app.appendChild(add);
   if (broken) app.appendChild(h('p', 'muted', broken + ' project broken hai - status badal kar Live karo jab theek ho jaye.'));
-  save('summary', { live: live, pending: pending, broken: broken, tools: TOOLS.length, todo: todo, projects: items.length, plans: !!(store('plan', null) || store('examPlan', null) || store('queue', null)), at: Date.now() });
+  save('summary', { live: live, pending: pending, broken: broken, tools: toolTotal(), todo: todo, projects: items.length, plans: !!(store('plan', null) || store('examPlan', null) || store('queue', null)), at: Date.now() });
 }
 const PLANNED = [
   { n: 'Roman spelling line', why: 'Urdu se Roman transliteration engine chahiye' },
@@ -4047,4 +4056,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-           </html>
+         </html>
