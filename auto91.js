@@ -18,7 +18,7 @@ auto('book-condition-grade', 'Kitaab ki halat', 'Kitaab ki halat ka grade aur no
   L.push('');
   if (/jild|cover/.test(kya)) L.push('  Jild khuli hai - tape se turant band karo, warna page girne lagenge.');
   if (/page|panne|gayab/.test(kya)) L.push('  Page gayab - pehle andar dekho, phir catalogue me note karo. Adhoori kitaab rakhna galat hai.');
-  if (/daag|geela/.test(kya)) L.push('  Daag/geela - dhoop me sukhао mat (page mud jate hain), hawa me sookho.');
+  if (/daag|geela/.test(kya)) L.push('  Daag/geela - dhoop me sukhao mat (page mud jate hain), hawa me sookho.');
   if (saal > 15) L.push('  ' + saal + ' saal purani hai - iski copy sambhal ke rakho, dobara nahi milegi.');
   L.push('');
   L.push('  Grade har kitaab par likho (andar pehle page par pencil se) - agla banda bhi jaan jayega.');
