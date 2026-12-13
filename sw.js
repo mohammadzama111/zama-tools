@@ -8,7 +8,7 @@
    Ab next.js ek hi stable key par rakha jata hai, aur install par uske saare
    batch files (?v=BUILD) pehle se cache ho jate hain - ek hi visit me poora
    offline copy ban jata hai. */
-var V = 'zama-v3-20261213a';
+var V = 'zama-v4-20261213b';
 var SHELL = ['./', 'index.html', 'manifest.json', 'ui.js', 'chains.js', 'next.js', 'icon-192.png'];
 
 function packUrls(text) {
