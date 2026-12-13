@@ -145,7 +145,7 @@ auto('tuition-class-check', 'Tuition lene se pehle', 'Tuition lene se pehle kya 
     m = m || l.match(/^(km|doori)\s*\|?\s*(\d+)/i); if (m) { km = Number(m[2]); return; }
   });
   const L = ['Tuition' + (subject ? ': ' + subject : '') + (fee ? ' | fees: ' + fee + '/mahina' : '') + (km ? ' | ' + km + ' km' : ''), ''];
-  L.push('Pehle yeh sochо (tuition se pehle khud try karo):');
+  L.push('Pehle yeh socho (tuition se pehle khud try karo):');
   L.push('  1. Kya main ghar par roz 1 ghanta khud padh raha hoon? Tuition uski jagah nahi leta.');
   L.push('  2. School ke teacher se class ke baad 5 minute poochh lo - muft hai.');
   L.push('  3. Dost mil kar ek subject har ek padhaye - muft aur behtar samajh aata hai.');
