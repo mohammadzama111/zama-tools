@@ -8,8 +8,8 @@
    Ab next.js ek hi stable key par rakha jata hai, aur install par uske saare
    batch files (?v=BUILD) pehle se cache ho jate hain - ek hi visit me poora
    offline copy ban jata hai. */
-var V = 'zama-v10-20261213h';
-var SHELL = ['./', 'index.html', 'manifest.json', 'ui.js', 'chains.js', 'next.js', 'icon-192.png'];  /* 512 sirf install icon ke liye hai, precache me nahi */
+var V = 'zama-v11-20261213i';
+var SHELL = ['index.html', 'manifest.json', 'ui.js', 'chains.js', 'next.js', 'icon-192.png'];  /* 512 sirf install icon ke liye hai, precache me nahi */
 
 function packUrls(text) {
   var m = /BUILD\s*=\s*'([^']+)'/.exec(text || '');
@@ -33,7 +33,14 @@ self.addEventListener('install', function (e) {
         return fetch('next.js', { cache: 'no-store' }).then(function (r) { return r.text(); })
           .then(function (t) {
             var urls = packUrls(t);
-            return Promise.all(urls.map(function (u) { return c.add(u).catch(function () { }); }));
+            /* key me ?v= nahi - warna wahi file do naam se cache hoti hai (chains.js + chains.js?v=) */
+            return Promise.all(urls.map(function (u) {
+              return fetch(u, { cache: 'reload' }).then(function (res) {
+                if (!res || res.status !== 200) return;
+                var clean = new URL(u, self.location.href);
+                return c.put(clean.origin + clean.pathname, res);
+              }).catch(function () { });
+            }));
           }).catch(function () { });
       });
   }));
