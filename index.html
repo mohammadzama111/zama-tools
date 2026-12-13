@@ -633,7 +633,7 @@ reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - ro
 </script>
 <script>
 const DASH = [
-  { n: 'Husaini Library', u: 'https://zama-shai-book-library.edgeone.app/', s: 'Live', note: '1,320 Urdu Shia kitabein - roz 50-100 books add' },
+  { n: 'Husaini Library', u: 'https://zama-shai-book-library.edgeone.app/', s: 'Live', note: 'Kitabein: live count library site par (13 Dec 2026 ko 1,320 - dono copy same). Roz 50-100 add hoti hain' },
   { n: 'Husaini Library (Vercel copy)', u: 'https://zama-shia-book-library.vercel.app/', s: 'Live', note: 'Dono copy ek jaisi rakhni hai' },
   { n: 'Ahkam Seekho', u: 'https://www.instagram.com/ahkamseekho/', s: 'Live', note: 'Instagram + YouTube + Facebook - roz 3 upload' },
   { n: 'Islam Ki Tareekh', u: 'https://www.youtube.com/', s: 'Pending', note: 'YouTube channel - pehla video banana hai' },
@@ -938,7 +938,7 @@ auto('post-draft', 'Book post draft', 'Title|Author|Category|Link - WhatsApp/Ins
   return lines(v).map(l => {
     const p = l.split('|').map(x => x.trim());
     const t = p[0] || '', a = p[1] || '', c = p[2] || '', link = p[3] || '';
-    return 'Assalamu alaikum,\n\nNayi kitab library per: ' + t + (a ? ' - ' + a : '') + (c ? '\nSection: ' + c : '') + '\n\nMuft padhein aur download karein' + (link ? ': ' + link : '') + '\n\nHusaini Library - 1,320+ Urdu Shia kitaabein.\n#husainilibrary #shiabooks #' + (c ? c.toLowerCase().replace(/\s+/g, '') : 'islamicbooks');
+    return 'Assalamu alaikum,\n\nNayi kitab library per: ' + t + (a ? ' - ' + a : '') + (c ? '\nSection: ' + c : '') + '\n\nMuft padhein aur download karein' + (link ? ': ' + link : '') + '\n\nHusaini Library - muft Urdu Shia kitabein (poora count library site par).\n#husainilibrary #shiabooks #' + (c ? c.toLowerCase().replace(/\s+/g, '') : 'islamicbooks');
   }).join('\n\n---\n\n');
 });
 auto('curriculum-gaps', 'Curriculum gaps', 'Pehle "chahiye" list, ek khaali line, phir "maujood" list - missing titles mil jayenge.', v => {
@@ -3644,7 +3644,7 @@ function renderRules(app) {
   app.appendChild(no);
 }
 </script>
-<script src="ui.js?v=c89e98d7"></script>
+<script src="ui.js?v=8a940072"></script>
 <script>
 function seedLog() {
   save('tools', TOOLS.length);
@@ -4057,4 +4057,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-         </html>
+    </html>
