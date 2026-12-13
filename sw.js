@@ -8,7 +8,7 @@
    Ab next.js ek hi stable key par rakha jata hai, aur install par uske saare
    batch files (?v=BUILD) pehle se cache ho jate hain - ek hi visit me poora
    offline copy ban jata hai. */
-var V = 'zama-v4-20261213b';
+var V = 'zama-v5-20261213c';
 var SHELL = ['./', 'index.html', 'manifest.json', 'ui.js', 'chains.js', 'next.js', 'icon-192.png'];
 
 function packUrls(text) {
@@ -51,8 +51,10 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
-  var isNext = /\/next\.js$/.test(url.pathname);
-  var key = isNext ? (url.origin + url.pathname) : req;
+  /* stable key: next.js, ui.js, chains.js - inke ?v= badalte rehte hain, isliye
+     cache me ek hi entry rakhi jati hai, warna purana file naye code ko dhak deta hai */
+  var stable = /\/(next|ui|chains)\.js$/.test(url.pathname);
+  var key = stable ? (url.origin + url.pathname) : req;
   e.respondWith(caches.open(V).then(function (c) {
     return c.match(key).then(function (hit) {
       var net = fetch(req).then(function (res) {
