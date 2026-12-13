@@ -1,6 +1,8 @@
 /* Zama OS service worker - page aur saare tools offline chalte hain.
-   Naya version = naya cache; purana cache activate par mit jata hai. */
-var V = 'zama-v1-20261213a';
+   Naya version = naya cache; purana cache activate par mit jata hai.
+   Cache key me poora URL (build stamp ke saath) rakha jata hai, warna purana
+   file naye code ke saath chal sakta hai. */
+var V = 'zama-v1-20261213b';
 var SHELL = ['./', 'index.html', 'manifest.json', 'core.js', 'ui.js', 'os.js', 'rules.js', 'boot.js', 'next.js', 'auto.js', 'icon-192.png'];
 
 self.addEventListener('install', function (e) {
@@ -23,7 +25,7 @@ self.addEventListener('fetch', function (e) {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
   e.respondWith(caches.open(V).then(function (c) {
-    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+    return c.match(req).then(function (hit) {
       var net = fetch(req).then(function (res) {
         if (res && res.status === 200 && res.type === 'basic') c.put(req, res.clone());
         return res;
