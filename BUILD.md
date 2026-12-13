@@ -1,9 +1,18 @@
-# How this repo builds and deploys
+# How this repo deploys
 
-`index.html` **on the deployed branch is the built page**, not the source. It is ~260 KB because
-`build.py` inlines most of the JavaScript into it. Do not hand-edit it and do not commit the source
-`index.html` over it: the source page loads `core.js`, `os.js`, `auto.js` as separate files that do
-not exist in the published layout, so committing it as-is breaks the live site.
+The deployed page is `index.html` as it sits in this repo, and every script it loads is a real file
+in this repo too: `core.js`, `tools-b..e.js`, `auto.js`, `auto2..58.js`, `rules.js`, `ui.js`,
+`os.js`, `boot.js`, plus the batch loader `next.js` which pulls `auto59..auto109.js` and
+`chains.js`.
+
+Nothing has to be built. Change a `.js` file, commit it, and the site picks it up. The service
+worker fetches every `.js` with network-first plus `cache: 'reload'`, so a committed script is never
+shadowed by an old cached copy; it falls back to the cache when the network is gone.
+
+`build.py` still exists and can inline everything into one file (`dist/index.html`). That variant is
+optional and is NOT what is deployed. Do not commit a build output over `index.html`: the page must
+stay the tagged version, because a hand-made inline page is what briefly broke the site on
+13 Dec (404 on core.js and friends while Pages caught up).
 
 ## Files
 
@@ -17,15 +26,14 @@ not exist in the published layout, so committing it as-is breaks the live site.
 
 ## Deploy
 
-    python3 build.py
-    cp dist/index.html index_deploy.html
-    # commit index_deploy.html's contents as index.html on main
-    # commit next.js if the BUILD stamp changed
-    # commit any changed source .js files
+1. Commit the changed `.js` file(s) on `main`.
+2. If a new batch file was added, also commit `next.js` with it in the loader list (`build.py`
+   rewrites that list from the files on disk; running `python3 build.py` and committing `next.js`
+   is enough).
+3. GitHub Pages publishes about 30-90 s later. Verify by loading the page with `?v=<anything>` and
+   checking the tool count and the tool you changed, at phone width.
 
-GitHub Pages publishes about 30-90 s later. The page is cached per device for ~10 minutes, so a
-fresh view may need `?v=<something>` or a hard reload. Verify the deployed build by fetching the
-page and reading the `ui.js?v=<stamp>` hash, then check the actual text in a phone-width browser.
+Never publish a page you have not loaded once yourself.
 
 ## Who owns what
 
