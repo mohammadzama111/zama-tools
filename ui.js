@@ -1,4 +1,15 @@
 /* Zama OS - dhoondhna, pasand aur recent (1,000 tools ke liye) */
+/* Agar koi batch file do baar load ho jaye (index.html + loader), to same id wale
+   tools ek hi baar rahen - warna counter aur list dono galat ho jate hain. */
+(function () {
+  if (typeof AUTOS === 'undefined') return;
+  var seen = {};
+  for (var i = AUTOS.length - 1; i >= 0; i--) {
+    var id = AUTOS[i] && AUTOS[i].id;
+    if (!id || seen[id]) { AUTOS.splice(i, 1); continue; }
+    seen[id] = 1;
+  }
+})();
 var ZUI = (function () {
   var SYN = {
     kitab: 'book library pdf', book: 'kitab library', paani: 'water tank can filter', water: 'paani tank can',
