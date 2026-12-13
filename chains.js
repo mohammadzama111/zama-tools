@@ -542,29 +542,72 @@
     }
     return out;
   }
+  /* Kaam ke lafz -> tool ki bhasha. Wo kaam batata hai ("size kam karo"), tool ka naam nahi.
+     Isliye goal ke shabd pehle concept me badalte hain, phir tools se milaye jate hain. */
+  var GOAL = [
+    [/size (kam|chhota|chhoti)|chhota karo|halka karo|compress|ghatao|kam karo.*(size|wazan)/i, 'compress size reduce photo image'],
+    [/bada karo|zoom|enlarge|resize/i, 'resize enlarge size'],
+    [/saaf karo|clean|safai/i, 'clean cleanup trim'],
+    [/nikalo|extract|alag karo/i, 'extract pick columns'],
+    [/gino|ginti|count|kitne/i, 'count number total'],
+    [/badlo|convert|me badal/i, 'convert to from'],
+    [/hatao|remove|delete karo/i, 'remove delete'],
+    [/theek karo|fix|sudharo/i, 'fix check repair'],
+    [/compare|tulna|farq/i, 'compare diff'],
+    [/plan banao|plan chahiye|timetable/i, 'plan schedule'],
+    [/yaad dila|reminder|remind/i, 'reminder due'],
+    [/hisab|hisaab|kitna (kharch|aaya|bana)|total/i, 'cost total calculate'],
+    [/likho|likh do|draft|message banao/i, 'draft write text'],
+    [/summary|saransh|chhota kar ke batao/i, 'summary brief short'],
+    [/translate|tarjuma|urdu me|english me/i, 'translate language'],
+    [/check karo|jaanch|verify|sahi hai/i, 'check verify test'],
+    [/list banao|list chahiye/i, 'list rows'],
+    [/kaise karu|kaise kare|steps|tarika/i, 'steps how plan'],
+    [/kitna (paani|bijli|gas|petrol)|unit/i, 'units meter cost'],
+    [/kab|deadline|last date|due/i, 'deadline due date']
+  ];
+  function goalWords(q) {
+    var out = [];
+    GOAL.forEach(function (g) { if (g[0].test(q)) out = out.concat(g[1].split(' ')); });
+    return out;
+  }
   function pick(q) {
     var t = String(q || '').trim();
     if (!t) return { kind: 'none', score: 0, alts: [] };
     var iboost = intentBoost(t);
     var toks = tokens(t), shape = shapeWords(t);
+    /* goal ke shabd asli shabdon se kam wazan rakhte hain - warna "likho" jaisa lafz
+       aise tool ko upar le aata hai jisme sirf "write" likha ho */
+    var goals = [];
+    goalWords(t).forEach(function (w) { if (toks.indexOf(w) < 0 && goals.indexOf(w) < 0) goals.push(w); });
     var list = idx();
     var dfm = {};
     toks.forEach(function (w) { dfm[w] = dfOf(w); });
     var N = Math.max(1, list.length);
+    /* sabse khaas (kam tools me milne wala) asli shabd - wahi naam me mile to pakka */
+    var rareName = '';
+    toks.forEach(function (w) { if (!rareName || (dfm[w] || 999) < (dfm[rareName] || 999)) rareName = w; });
     var scored = [];
     list.forEach(function (tool) {
       var real = toolOf(tool.id);
       if (!real) return;
       if (blockReason(real) && !real.file) return;   /* file wale tools dikhte hain, chalte nahi */
       var hay = withExamples(tool);
-      var sc = 0, hit = [];
+      var sc = 0, hit = [], nameHits = 0;
       toks.forEach(function (w) {
         if (!tokHit(tool, w)) return;
         var df = dfm[w] || 1;
         var wgt = Math.log(1 + N / df);            /* jo shabd kam tools me hai wo zyada keemti */
-        if (tokHit({ all: tool.n, desc: '' }, w)) wgt += 2.2;   /* naam me mile to pakka */
+        if (tokHit({ all: tool.n, desc: '' }, w)) { wgt += 2.2; nameHits++; }   /* naam me mile to pakka */
         sc += wgt; hit.push(w);
       });
+      goals.forEach(function (w) {
+        if (!tokHit(tool, w)) return;
+        sc += 0.45 * Math.log(1 + N / Math.max(1, dfOf(w)));
+        hit.push(w);
+      });
+      if (nameHits >= 2) sc += 3;                  /* naam me do shabd mile to wahi tool hai */
+      if (rareName && tokHit({ all: tool.n, desc: '' }, rareName)) sc += 4;   /* sabse khaas shabd naam me ho */
       if (!sc && !iboost[tool.id]) return;
       /* jitne zyada shabd mile utna bharosa */
       sc *= (1 + 0.6 * (hit.length / Math.max(1, toks.length)));
@@ -576,10 +619,12 @@
       if (qi === 0) sc += 4; else if (qi > 0) sc += 2;
       var u = store('use', {})[tool.id] || 0;
       if (u) sc += Math.min(1.5, Math.log(u + 1) * 0.4);
-      scored.push({ tool: tool, s: sc, hit: hit, needsFile: !!real.file });
+      var bestDf = 999;
+      hit.forEach(function (w) { if ((dfm[w] || 999) < bestDf) bestDf = dfm[w] || 999; });
+      scored.push({ tool: tool, s: sc, hit: hit, bestDf: bestDf, needsFile: !!real.file });
     });
     scored.sort(function (a, b) { return b.s - a.s || a.tool.name.length - b.tool.name.length; });
-    var alts = scored.slice(0, 3).map(function (x) { return { tool: x.tool, s: x.s, hit: x.hit, needsFile: x.needsFile }; });
+    var alts = scored.slice(0, 3).map(function (x) { return { tool: x.tool, s: x.s, hit: x.hit, bestDf: x.bestDf, needsFile: x.needsFile }; });
     /* saved chain bhi utna hi asli option hai */
     var bestChain = null;
     chains().forEach(function (c) {
@@ -592,8 +637,11 @@
     if (bestChain && (!top || bestChain.s >= top.s)) {
       return { kind: 'chain', chain: bestChain.chain, score: bestChain.s, hit: bestChain.hit, alts: alts };
     }
-    if (!top || top.s < 5) return { kind: 'none', score: top ? top.s : 0, alts: alts };
-    return { kind: 'tool', tool: top.tool, score: top.s, hit: top.hit, alts: alts, weak: top.s < 10, needsFile: top.needsFile };
+    /* neeche floor: guess nahi, saaf "pakka nahi pata" + qareeb ke tools.
+       Do sharten: score ki, aur ye bhi ki koi khaas shabd mila ho - sirf "naam"
+       jaisa aam lafz milne par tool nahi chunte. */
+    if (!top || top.s < 10 || (top.bestDf || 999) > 45) return { kind: 'none', score: top ? top.s : 0, alts: alts };
+    return { kind: 'tool', tool: top.tool, score: top.s, hit: top.hit, alts: alts, weak: top.s < 14, needsFile: top.needsFile };
   }
   function reasonOf(p) {
     if (!p || p.kind === 'none') return '';
