@@ -1,18 +1,13 @@
-# How this repo deploys
+# How this repo builds and deploys
 
-The deployed page is `index.html` as it sits in this repo, and every script it loads is a real file
-in this repo too: `core.js`, `tools-b..e.js`, `auto.js`, `auto2..58.js`, `rules.js`, `ui.js`,
-`os.js`, `boot.js`, plus the batch loader `next.js` which pulls `auto59..auto109.js` and
-`chains.js`.
+`index.html` **on the deployed branch is the built page**, not the source. It is about 97 KB
+because `build.py` inlines most of the JavaScript into it. The source page on disk is 10 KB and
+loads `core.js`, `os.js`, `auto.js` and the batch files as separate tags; that is the input to the
+build, not what is served.
 
-Nothing has to be built. Change a `.js` file, commit it, and the site picks it up. The service
-worker fetches every `.js` with network-first plus `cache: 'reload'`, so a committed script is never
-shadowed by an old cached copy; it falls back to the cache when the network is gone.
-
-`build.py` still exists and can inline everything into one file (`dist/index.html`). That variant is
-optional and is NOT what is deployed. Do not commit a build output over `index.html`: the page must
-stay the tagged version, because a hand-made inline page is what briefly broke the site on
-13 Dec (404 on core.js and friends while Pages caught up).
+Verified 13 Dec: the live page, the live `index.html` and the repo `index.html` are byte-identical
+(97,588 bytes, sha256 bf3991ec...). Trust that comparison over any GitHub API size reading, which
+can lag by minutes and once told me the tagged page was deployed when it was not.
 
 ## Files
 
@@ -26,27 +21,29 @@ stay the tagged version, because a hand-made inline page is what briefly broke t
 
 ## Deploy
 
-1. Commit the changed `.js` file(s) on `main`.
-2. If a new batch file was added, also commit `next.js` with it in the loader list (`build.py`
-   rewrites that list from the files on disk; running `python3 build.py` and committing `next.js`
-   is enough).
-3. GitHub Pages publishes about 30-90 s later. Verify by loading the page with `?v=<anything>` and
-   checking the tool count and the tool you changed, at phone width.
+    python3 build.py
+    cp dist/index.html index_deploy.html
+    # commit index_deploy.html's contents as index.html on main
+    # commit next.js if the loader list or BUILD stamp changed
+    # commit any changed source .js files
 
-Never publish a page you have not loaded once yourself.
+GitHub Pages publishes about 30-90 s later and caches for 10 minutes. Verify by fetching the live
+page and comparing its bytes with your `index_deploy.html`, then load it at phone width and check
+the tool count and the tool you changed. Never publish a page variant you have not loaded once
+yourself.
 
-## Who owns what
-
-- Tool count / dashboard figures / library counts: batch-1 builder agent.
-- Chains, schedules, auto-pick (search ranking): automation agent.
-- Before editing a shared file (`ui.js`, `os.js`, `index.html`), check the commit history for the
-  other agent's recent change and coordinate instead of overwriting it.
+The GitHub web editor will not reliably save a file above roughly 100 KB: it times out, and twice it
+committed the file without the pasted content. Always verify the committed blob hash after
+publishing `index.html`.
 
 ## Rules that must not regress
 
 - Never publish a book count unless it matches the Husaini Library itself. The library's own data
   file (`/data/books.154b325a07.json`) and its homepage are the source of truth (1,320 approved on
-  13 Dec 2026). Any number shown in Zama OS carries the date it was read, so a stale snapshot cannot
-  read as current. No generated caption or post may print a count.
+  13 Dec 2026). Any number shown in Zama OS carries the date it was read. No generated caption or
+  post may print a count.
 - Every displayed figure is either true or clearly a placeholder. Tool counts come from
   `toolTotal()` only, never a hardcoded number.
+- Every `.js` request is network-first in the service worker with `cache: 'reload'`, so a committed
+  script can never be shadowed by an old cached copy. Cache entries are keyed by path, without the
+  `?v=` query, so the same file is stored once.
