@@ -823,7 +823,7 @@
     return { kind: 'none', steps: [], names: [], why: '', alts: p.alts };
   }
 
-  var W = { tool: '', manual: false, chain: '', picked: null };
+  var W = { tool: '', manual: false, chain: '', picked: null, empty: true };
   function aiCacheGet(k) {
     var m = store('aiCache', {}), e = m[k];
     if (!e || !e.id) return null;
@@ -867,6 +867,8 @@
 
     function paintPick() {
       pickLine.innerHTML = '';
+      /* khali box par kuch nahi - likha hi nahi to koi tool "match nahi hua" nahi keh sakte */
+      if (W.empty && !W.manual && !W.chain) return;
       var c = W.chain ? chainOf(W.chain) : null;
       if (c) {
         pickLine.appendChild(h('b', '', 'Chain: ' + c.name));
@@ -887,7 +889,7 @@
         if (p.needsFile) pickLine.appendChild(h('div', 'muted', 'Dhyan do: is tool ko file chahiye - ye chain me nahi chalta. Haath se chalao to file khud chunni padti hai; roz ke schedule me browser bina tap file nahi deta, isliye wahan ye step kabhi nahi chalta.'));
       } else {
         pickLine.appendChild(h('b', '', 'Pakka nahi pata'));
-        pickLine.appendChild(h('div', 'muted', 'Is likhe se koi tool theek se match nahi hua. Neeche qareeb ke tools hain, ya "Badlo" se dhoond lo.'));
+        pickLine.appendChild(h('div', 'muted', 'Is text se koi tool theek se match nahi hua. Neeche qareeb ke tools hain, ya "Badlo" se dhoond lo.'));
       }
       if (W.brainNote) pickLine.appendChild(h('div', 'muted', W.brainNote));
       var b = h('button', 'btn ghost sm', 'Badlo'); b.type = 'button';
@@ -943,9 +945,12 @@
       timer = setTimeout(function () {
         if (W.manual) return;
         var text = input.value;
-        W.plan = plan(text);
+        W.empty = !text.trim();
+        if (W.empty) W.manual = false;
+        W.plan = W.empty ? null : plan(text);
         W.brainNote = '';
         paintPick();
+        if (W.empty) return;
         if (!text.trim() || text === lastQ) return;
         lastQ = text;
         var cfg = aiCfg();
