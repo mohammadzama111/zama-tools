@@ -6,11 +6,26 @@ function seedLog() {
   addLog('Batch 1 ke 10 tools add hue');
   addLog('Dashboard me projects daale gaye');
 }
+var EXPECT_AUTOS = 0;
+var COUNT_T0 = Date.now();
 function toolTotal() { return (typeof AUTOS !== 'undefined' && AUTOS.length) ? AUTOS.length : TOOLS.length; }
+function syncCount() {
+  const n = toolTotal();
+  const tag = document.getElementById('tag');
+  if (tag) tag.textContent = n.toLocaleString('en-IN') + ' tools';
+  const w = document.getElementById('countwarn');
+  if (!w) return;
+  if (EXPECT_AUTOS && n < EXPECT_AUTOS && Date.now() - COUNT_T0 > 8000) {
+    w.textContent = 'Sirf ' + n.toLocaleString('en-IN') + ' tools load hue - ' + EXPECT_AUTOS.toLocaleString('en-IN') + ' hone chahiye. Kuch pack load nahi hua, isliye ginti adhuri hai. Page reload karo; phir bhi aisa ho to batao.';
+    w.style.display = 'block';
+  } else {
+    w.style.display = 'none';
+  }
+}
 function tabOf() { const raw = (location.hash || '#/').replace(/^#\/?/, ''); const p = raw.split('/'); return { tab: p[0] || 'dash', id: p[1] || '' }; }
 function setTabs(tab) {
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t === tab));
-  document.getElementById('tag').textContent = toolTotal().toLocaleString('en-IN') + ' tools';
+  syncCount();
 }
 function route() {
   const { tab, id } = tabOf();
@@ -409,3 +424,9 @@ function renderLog(app) {
 }
 if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
 window.addEventListener('hashchange', route);
+
+(function () {
+  var n = 0;
+  var iv = setInterval(function () { syncCount(); if (++n > 25) clearInterval(iv); }, 800);
+  window.addEventListener('load', syncCount);
+})();

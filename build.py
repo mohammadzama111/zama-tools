@@ -39,11 +39,13 @@ if _new:
     print('auto-wired new files:', ', '.join(_new))
 
 EXTERNAL.update({'auto%d.js' % i for i in range(2, 24)})
+INLINED = set()
 def repl(m):
     src = m.group(1)
     name = src.split('?')[0]          # page may name scripts as ui.js?v=<stamp>
     if name in EXTERNAL:
         return m.group(0)             # external: keep the tag as written, query included
+    INLINED.add(name)
     return '<script>\n'+safe_min(open(name).read())+'\n</script>'
 _html_in = open(SRC).read()
 if SRC == 'index.html' and _re_q.search(_html_in):
@@ -134,13 +136,39 @@ def gen_packs():
 
 gen_packs()
 
-# ---- STAMP UI: dist me ui.js par build stamp, warna Pages ka 10 minute cache purana file deta hai
+# ---- kitne tools packs me hain: page yahi ginti expect karta hai ----
+def expected_autos():
+    ids = set()
+    files = []
+    for line in open('packs.txt'):
+        f = line.strip()
+        if not f or f.startswith('#'):
+            continue
+        files.append(f)
+    files.extend(sorted(INLINED))
+    for f in files:
+        try:
+            txt = open(f).read()
+        except OSError:
+            continue
+        ids.update(re.findall(r"auto\('([^']+)'", txt))
+    return len(ids)
+
+# ---- STAMP UI + EXPECT_AUTOS: dist me bhi, aur deploy path (root index.html) me bhi
 try:
     _b = open('next.js').read().split("var BUILD = '")[1].split("'")[0]
+    _n = expected_autos()
     _d = open('dist/index.html').read()
     _d2 = re.sub(r'<script src="ui\.js(\?v=[a-f0-9]+)?"></script>', '<script src="ui.js?v=' + _b + '"></script>', _d)
-    if _d2 != _d:
-        open('dist/index.html', 'w').write(_d2)
+    _d2 = re.sub(r'var EXPECT_AUTOS = \d+;', 'var EXPECT_AUTOS = %d;' % _n, _d2)
+    if 'var EXPECT_AUTOS = %d;' % _n not in _d2:
+        print('EXPECT_AUTOS placeholder nahi mila - os.js me "var EXPECT_AUTOS = 0;" hona chahiye')
+        raise SystemExit(1)
+    open('dist/index.html', 'w').write(_d2)
+    open('index.html', 'w').write(_d2)
     print('ui.js stamped', _b)
+    print('deploy index.html written: %d bytes, expected tools %d' % (len(_d2), _n))
+except SystemExit:
+    raise
 except Exception as _e:
     print('ui stamp failed', _e)

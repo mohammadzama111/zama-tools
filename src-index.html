@@ -92,10 +92,12 @@ canvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);di
 .zfav{color:var(--gold);border-color:rgba(232,192,106,.5)}
 .zstar{display:inline-block;margin:8px 0 0;background:rgba(232,192,106,.08);border:1px solid var(--line);color:var(--gold);border-radius:99px;padding:8px 14px;font-size:13px;font-family:inherit}
 .zstar.on{background:rgba(232,192,106,.22);border-color:var(--gold)}
+.countwarn{display:none;margin:0;padding:10px 16px;background:rgba(240,194,122,.14);border-bottom:1px solid rgba(240,194,122,.45);color:var(--warn);font-size:12.5px;line-height:1.45;font-weight:600}
 </style>
 </head>
 <body>
 <header><div class="brand">ZAMA <i>OS</i></div><div class="tag" id="tag">Batch 1</div></header>
+<p class="countwarn" id="countwarn"></p>
 <main id="app"></main>
 <nav id="tabs">
   <a href="#/" data-t="dash">Dashboard</a>
