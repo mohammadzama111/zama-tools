@@ -96,7 +96,6 @@ def gen_loader():
     new = _re.sub(r"var files = \[.*?\];", line, src, count=1, flags=_re.S)
     if new != src:
         open('next.js', 'w').write(new)
-    html = open('index.html').read()
 
 def check_loader():
     import glob as _g, re as _re
