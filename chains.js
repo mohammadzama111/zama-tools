@@ -771,7 +771,12 @@
     'کا': 'ka', 'کے': 'ke', 'میں': 'me', 'سے': 'se', 'کو': 'ko', 'نہیں': 'nahi', 'ہے': 'hai',
     'ہیں': 'hain', 'کیا': 'kya', 'لیے': 'liye', 'ساتھ': 'saath', 'بھی': 'bhi', '،': ',', '۔': '.',
     'سائز': 'size', 'چھوٹا': 'chhota', 'بڑا': 'bada', 'نکالو': 'nikalo', 'سی ایس وی': 'csv',
-    'ڈیٹا': 'data', 'ٹائٹل': 'title', 'نوٹس': 'notes', 'ویب': 'web', 'سائٹ': 'site' };
+    'ڈیٹا': 'data', 'ٹائٹل': 'title', 'نوٹس': 'notes', 'ویب': 'web', 'سائٹ': 'site',
+    'کم': 'kam', 'زیادہ': 'zyada', 'لمبا': 'lamba', 'چوڑا': 'chaura', 'رنگ': 'colour',
+    'تاریخ': 'date', 'دن': 'din', 'ہفتہ': 'hafte', 'مہینہ': 'mahina', 'نمبر': 'number',
+    'صفحہ': 'page', 'لائن': 'line', 'رپورٹ': 'report', 'پیغام': 'message', 'فولڈر': 'folder',
+    'نقل': 'copy', 'حصہ': 'hissa', 'جمع': 'total', 'فہرستیں': 'lists', 'ٹول': 'tool',
+    'پیمانہ': 'size', 'ٹیگ': 'tag', 'کیپشن': 'caption', 'ڈاؤن': 'download', 'اپلوڈ': 'upload' };
   var URDU_KEYS = Object.keys(URDU).sort(function (a, b) { return b.length - a.length; });
   function urduToRoman(q) {
     var t = String(q || ''), hit = false;
@@ -879,7 +884,7 @@
       } else if (p && p.kind === 'tool') {
         pickLine.appendChild(h('b', '', (p.weak ? 'Andaza: ' : 'Tool: ') + p.names[0]));
         pickLine.appendChild(h('div', 'muted', (p.why || '') + ' Galat ho to "Badlo" dabao.'));
-        if (p.needsFile) pickLine.appendChild(h('div', 'muted', 'Dhyan do: is tool ko file chahiye - ye yahan nahi chalega, Automate tab me khulta hai.'));
+        if (p.needsFile) pickLine.appendChild(h('div', 'muted', 'Dhyan do: is tool ko file chahiye - ye chain me nahi chalta. Haath se chalao to file khud chunni padti hai; roz ke schedule me browser bina tap file nahi deta, isliye wahan ye step kabhi nahi chalta.'));
       } else {
         pickLine.appendChild(h('b', '', 'Pakka nahi pata'));
         pickLine.appendChild(h('div', 'muted', 'Is likhe se koi tool theek se match nahi hua. Neeche qareeb ke tools hain, ya "Badlo" se dhoond lo.'));
