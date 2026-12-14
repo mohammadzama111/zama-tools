@@ -51,6 +51,7 @@ if SRC == 'index.html' and _re_q.search(_html_in):
                      'Keep the source page as src-index.html and build from that.')
 html=_html_in
 out=re.sub(r'<script src="([^"]+)"></script>', repl, html)
+_os0.makedirs('dist', exist_ok=True)
 open('dist/index.html','w').write(out)
 print('dist',len(out))
 
