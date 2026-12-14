@@ -502,12 +502,15 @@
   function tokSet(tool) {
     if (tool._tk) return tool._tk;
     var set = {};
-    (withExamples(tool)).toLowerCase().split(/[^a-z0-9\u0900-\u097f]+/).forEach(function (w) { if (w) set[w] = 1; });
+    /* teen se chhote lafz ("ki", "ka", "me") match surface me nahi - warna "kitab"
+       "ki" se match ho jata hai aur rasoi ki safai jaisa galat tool upar aa jata hai */
+    (withExamples(tool)).toLowerCase().split(/[^a-z0-9\u0900-\u097f]+/).forEach(function (w) { if (w && w.length >= 3) set[w] = 1; });
     tool._tk = set;
     return set;
   }
   function tokHit(tool, w) {
     var set = tokSet(tool), k;
+    if (!w || w.length < 3) return false;
     if (set[w]) return true;
     for (k in set) {
       if (k.length > w.length) { if (k.indexOf(w) === 0 && k.length - w.length <= 3) return true; }
@@ -546,6 +549,7 @@
     [/kitab (ka |ki )?cover|book (ka )?cover|cover banao/, ['book-cover-brief']],
     [/caption|hashtag|insta post/i, ['captions', 'caption-slot', 'hashtag-mix']],
     [/duplicate (kitab|book)|kitab (do baar|repeat)|same kitab/i, ['dupes', 'duplicate-filenames']],
+    [/(duplicate|dohri|repeat)[^.]*\b(kitab|book|title)|\b(kitab|book|title)[^.]*(duplicate|dohri)/i, ['dupes', 'duplicate-filenames']],
     [/file ?name|naam saaf|file ka naam/i, ['names', 'image-name-check']],
     [/description likho|book ki description|kitab ki description/i, ['descs']],
     [/pdf.*check|check.*pdf|pdf theek/i, ['pdf-preflight']],
@@ -567,6 +571,7 @@
     [/udhaar|yaad dilane/i, ['udhaar-reminder-lines']],
     [/tab.*space|space.*tab/i, ['tabs-to-spaces']],
     [/duplicate line|dohri line/i, ['remove-dup-words', 'csv']],
+    [/naam (badlo|badal|badle|saaf|theek)|rename/i, ['names', 'bulk-rename', 'image-name-check']],
     [/throttle|speed/i, []]
   ];
   function intentBoost(q) {
@@ -604,7 +609,9 @@
      "kitab list saaf karo" me asli cheez "kitab" hai, "saaf karo" nahi. */
   var ACTION = {};
   ('saaf safai clean cleanup trim likho likh banao bana banaun karo kar karna kiya chuno dhoondo dhundh hatao nikalo badlo badal gino ginti ' +
-   'check jaanch theek sudharo plan hisaab yaad kaise kya koi kuch karna chahta chahiye de do').split(' ').forEach(function (w) { if (w) ACTION[w] = 1; });
+   'check jaanch theek sudharo plan hisaab yaad kaise kya koi kuch karna chahta chahiye de do ' +
+   'kam zyada chhota chhote bada bade naya nayi purana purani alag dobara jaldi sahi accha poora thoda ' +
+   'pehle baad wala wali karke hoga hui hota hoti karta karti').split(' ').forEach(function (w) { if (w) ACTION[w] = 1; });
   var GOALWORD = {};
   GOAL.forEach(function (g) { g[1].split(' ').forEach(function (w) { if (w) GOALWORD[w] = 1; }); });
   function goalWords(q) {
@@ -617,6 +624,11 @@
     if (!t) return { kind: 'none', score: 0, alts: [] };
     var iboost = intentBoost(t);
     var toks = tokens(t), shape = shapeWords(t);
+    /* Cheez ke shabd (object) - kaam ke lafz ("saaf karo", "likho") chhod kar.
+       Do kaam ek vaakya me hon to wahi tool chalta hai jiski cheez vaakya me hai;
+       aur verb ke sabse qareeb wala shabd (head) sabse zyada wazan rakhta hai. */
+    var objs = toks.filter(function (w) { return !ACTION[w] && !GOALWORD[w]; });
+    var head = objs.length ? objs[objs.length - 1] : '';
     /* goal ke shabd asli shabdon se kam wazan rakhte hain - warna "likho" jaisa lafz
        aise tool ko upar le aata hai jisme sirf "write" likha ho */
     var goals = [];
@@ -636,6 +648,12 @@
       if (blockReason(real) && !real.file) return;   /* file wale tools dikhte hain, chalte nahi */
       var hay = withExamples(tool);
       var sc = 0, hit = [], nameHits = 0, nameGoalHits = 0;
+      var objHit = 0, objNameHit = 0;
+      objs.forEach(function (w) {
+        if (!tokHit(tool, w)) return;
+        objHit++;
+        if (tokHit({ all: tool.n, desc: '' }, w)) objNameHit++;
+      });
       toks.forEach(function (w) {
         if (!tokHit(tool, w)) return;
         var df = dfm[w] || 1;
@@ -653,6 +671,9 @@
       if (nameGoalHits > 0 && nameHits === 0) sc -= 3;
       /* naam me sirf kaam ka lafz mila ("Chulha saaf karo") - wo cheez ka naam nahi hai */
       if (nameGoalHits > 0 && nameHits === 0) sc -= 3;                  /* naam me do shabd mile to wahi tool hai */
+      /* cheez ka koi shabd hi nahi mila - sirf kaam ka lafz mila. Ye us kaam ka tool nahi hai. */
+      if (objs.length && !objHit && !iboost[tool.id]) sc *= 0.25;
+      sc += 2 * objNameHit;
       if (rareName && tokHit({ all: tool.n, desc: '' }, rareName)) sc += 4;   /* sabse khaas shabd naam me ho */
       if (!sc && !iboost[tool.id]) return;
       /* jitne zyada shabd mile utna bharosa */
@@ -667,7 +688,7 @@
       if (u) sc += Math.min(1.5, Math.log(u + 1) * 0.4);
       var bestDf = 999;
       hit.forEach(function (w) { if ((dfm[w] || 999) < bestDf) bestDf = dfm[w] || 999; });
-      scored.push({ tool: tool, s: sc, hit: hit, bestDf: bestDf, needsFile: !!real.file });
+      scored.push({ tool: tool, s: sc, hit: hit, bestDf: bestDf, needsFile: !!real.file, ib: iboost[tool.id] || 0 });
     });
     scored.sort(function (a, b) { return b.s - a.s || a.tool.name.length - b.tool.name.length; });
     var alts = scored.slice(0, 3).map(function (x) { return { tool: x.tool, s: x.s, hit: x.hit, bestDf: x.bestDf, needsFile: x.needsFile }; });
@@ -696,7 +717,7 @@
     var SHORT_DOMAIN = { csv: 1, pdf: 1, sql: 1, gas: 1, api: 1, sim: 1, upi: 1, otp: 1, url: 1, git: 1, job: 1, tax: 1, fee: 1, kit: 1, dupe: 1 };
     var rareOne = realWords.some(function (w) { var d = wholeDf(w); return d <= 20 || (SHORT_DOMAIN[w] && d <= 45); });
     var twoWords = realWords.length >= 2;
-    var real = rareOne || twoWords;
+    var real = rareOne || twoWords || !!(top && top.ib) || !!(top && top.s >= 22 && (top.hit || []).length >= 2);
     if (!top || top.s < 10 || !real) return { kind: 'none', score: top ? top.s : 0, alts: alts };
     return { kind: 'tool', tool: top.tool, score: top.s, hit: top.hit, alts: alts, weak: top.s < 14, needsFile: top.needsFile };
   }
@@ -741,12 +762,24 @@
     'دکان': 'dukan shop', 'کرایہ': 'kiraya rent', 'بجلی': 'bijli power', 'دودھ': 'doodh milk', 'بکری': 'bakri goat',
     'کھیت': 'khet farm', 'بیج': 'beej seed', 'فصل': 'fasal crop', 'دوا': 'dawa medicine', 'ڈاکٹر': 'doctor',
     'سوال': 'sawal question', 'جواب': 'jawab answer', 'خلاصہ': 'summary', 'ترجمہ': 'translate', 'عنوان': 'title',
-    'کیپشن': 'caption', 'ویڈیو': 'video', 'لنک': 'link', 'سیکیورٹی': 'security', 'پاس ورڈ': 'password' };
+    'کیپشن': 'caption', 'ویڈیو': 'video', 'لنک': 'link', 'سیکیورٹی': 'security', 'پاس ورڈ': 'password',
+    'فہرست': 'list', 'لسٹ': 'list', 'صاف': 'saaf', 'کرو': 'karo', 'کریں': 'karo', 'ڈھونڈو': 'dhoondo',
+    'ڈھونڈیں': 'dhoondo', 'تلاش': 'dhoondo search', 'ڈپلیکیٹ': 'duplicate', 'دہرائی': 'duplicate',
+    'بناؤ': 'banao', 'بنائیں': 'banao', 'لکھو': 'likho', 'لکھیں': 'likho', 'دکھاؤ': 'dikhao',
+    'حساب': 'hisaab', 'خرچ': 'kharcha', 'بچت': 'bachat', 'چیک': 'check', 'جانچ': 'jaanch',
+    'کتنی': 'kitni', 'کتنا': 'kitna', 'کتنے': 'kitne', 'اور': 'aur', 'پھر': 'phir', 'کی': 'ki',
+    'کا': 'ka', 'کے': 'ke', 'میں': 'me', 'سے': 'se', 'کو': 'ko', 'نہیں': 'nahi', 'ہے': 'hai',
+    'ہیں': 'hain', 'کیا': 'kya', 'لیے': 'liye', 'ساتھ': 'saath', 'بھی': 'bhi', '،': ',', '۔': '.',
+    'سائز': 'size', 'چھوٹا': 'chhota', 'بڑا': 'bada', 'نکالو': 'nikalo', 'سی ایس وی': 'csv',
+    'ڈیٹا': 'data', 'ٹائٹل': 'title', 'نوٹس': 'notes', 'ویب': 'web', 'سائٹ': 'site' };
+  var URDU_KEYS = Object.keys(URDU).sort(function (a, b) { return b.length - a.length; });
   function urduToRoman(q) {
     var t = String(q || ''), hit = false;
-    Object.keys(URDU).forEach(function (u) { if (t.indexOf(u) >= 0) { t = t.split(u).join(' ' + URDU[u] + ' '); hit = true; } });
+    URDU_KEYS.forEach(function (u) { if (t.indexOf(u) >= 0) { t = t.split(u).join(' ' + URDU[u] + ' '); hit = true; } });
     return hit ? t : q;
   }
+  /* jo Urdu lafz hum nahi samajhte, unke saath andaza nahi lagate - saaf "pakka nahi pata" */
+  function hasUrdu(t) { return /[\u0600-\u06FF]/.test(String(t || '')); }
   /* Brain: ek sawal se plan - ek tool ya tools ki tarteeb (chain) */
   function clauses(q) {
     return String(q || '').split(/\s+(?:aur|phir|then|and|ke baad|baad me|uske baad)\s+|[,;]\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -756,14 +789,24 @@
     var qq = urduToRoman(raw);
     var p = pick(qq);
     var cl = clauses(qq);
+    if (hasUrdu(qq)) {
+      /* kuch Urdu lafz samajh me nahi aaye - galat tool chunne se behtar hai saaf kehna */
+      return { kind: 'none', steps: [], names: [], why: '', urdu: true, alts: p.alts };
+    }
     var steps = [], why = [], names = [];
+    /* poore vaakya ki cheezein - doosre hisse ko yahi sandarbh milta hai ("duplicate
+       dhoondo" akela "Duplicate CSS" chun leta hai, "kitab" ke saath sahi tool) */
+    var sentObjs = tokens(qq).filter(function (w) { return !ACTION[w] && !GOALWORD[w]; });
     if (cl.length > 1) {
       cl.forEach(function (c, ci) {
         var x = pick(c);
-        /* doosre hisse me pehle hisse ka sandarbh jodo - "duplicate dhoondo" akela galat tool chun leta hai */
-        if (ci > 0 && cl[0] && cl[0] !== c) {
-          var y = pick(cl[0] + ' ' + c);
-          if (y.kind === 'tool' && (x.kind !== 'tool' || (y.score || 0) > (x.score || 0) + 2)) x = y;
+        if (ci > 0 && sentObjs.length) {
+          var own = tokens(c);
+          var extra = sentObjs.filter(function (w) { return own.indexOf(w) < 0; }).join(' ');
+          if (extra) {
+            var y = pick(c + ' ' + extra);
+            if (y.kind === 'tool' && (x.kind !== 'tool' || (y.score || 0) > (x.score || 0) + 1)) x = y;
+          }
         }
         if (x.kind === 'tool' && !x.needsFile && steps.indexOf(x.tool.id) < 0) { steps.push(x.tool.id); names.push(x.tool.name); why.push(x.tool.name); }
         else if (x.kind === 'chain') x.chain.steps.forEach(function (id) { if (steps.indexOf(id) < 0) { steps.push(id); var t = toolOf(id); names.push(t ? t.name : id); } });
