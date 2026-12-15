@@ -3,7 +3,7 @@ function briefItems() {
   const plan = store('plan', null), exam = store('examPlan', null), q = store('queue', null), sites = store('siteResults', {});
   const items = [];
   if (plan) { const due = plan.items.filter(i => i.date === today() && !i.done); items.push({ k: 'Upload', v: due.length ? due.length + ' video aaj daalni hain (' + due.map(d => d.time).join(', ') + ')' : 'Aaj ke uploads ho gaye', ok: !due.length, go: '#/tools/planner' }); }
-  if (exam) { const t = exam.items.filter(i => i.date === today() && !i.done); const done = exam.items.filter(i => i.done).length; items.push({ k: 'Padhai', v: t.length ? t.length + ' chapter aaj padhna hai' : 'Aaj ka portion poora', ok: !t.length, go: '#/tools/exam', extra: done + '/' + exam.items.length + ' total' }); }
+  if (exam) { const t = exam.items.filter(i => i.date === today() && !i.done); const study = exam.items.filter(i => !i.rev); const done = study.filter(i => i.done).length; items.push({ k: 'Padhai', v: t.length ? t.length + ' kaam aaj padhna hai' : 'Aaj ka portion poora', ok: !t.length, go: '#/tools/exam', extra: done + '/' + study.length + ' total' }); }
   if (q) { const left = Math.max(0, q.target - (q.day === today() ? q.doneToday : 0)); items.push({ k: 'Library', v: left ? left + ' books aaj daalni hain' : 'Aaj ka library target poora', ok: !left, go: '#/tools/queue' }); }
   const down = Object.keys(sites).filter(u => !sites[u].ok);
   if (Object.keys(sites).length) items.push({ k: 'Sites', v: down.length ? down.length + ' site band hai' : 'Saari sites khuli hain', ok: !down.length, go: '#/sites' });

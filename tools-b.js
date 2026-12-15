@@ -92,10 +92,16 @@ reg('notes', 'Chapter se notes', 'Building tools', 'tool', 'Chapter paste karo -
   const subj = sel(['Math', 'Science', 'English', 'Hindi', 'Social Science', 'Other']);
   const txt = ta('Chapter ka text paste karo...', 8);
   box2.appendChild(field('Subject', subj)); box2.appendChild(field('Chapter text', txt));
+  box2.appendChild(h('p', 'muted', 'Sawal English aur Roman Hindi text me bante hain. Devanagari (\u0939\u093f\u0928\u094d\u0926\u0940) text me notes aur important words milte hain, practice sawal nahi.'));
   const go = h('button', 'btn', 'Notes banao'); go.type = 'button'; box2.appendChild(go);
   const out = h('div', 'out'); box2.appendChild(out);
   go.onclick = () => {
-    const text = txt.value.trim(); if (text.length < 80) { txt.focus(); return; }
+    const text = txt.value.trim();
+    if (text.length < 80) {
+      txt.focus(); out.innerHTML = '';
+      out.appendChild(h('p', 'muted', 'Kam se kam 80 akshar paste karo - itna chhota text notes ke liye kaafi nahi hai.'));
+      return;
+    }
     out.innerHTML = '';
     const f = {}; words(text).forEach(w => { if (w.length > 2 && !STOP.has(w)) f[w] = (f[w] || 0) + 1; });
     const sents = sentences(text);
@@ -105,24 +111,47 @@ reg('notes', 'Chapter se notes', 'Building tools', 'tool', 'Chapter paste karo -
     const notes = top.map(x => '\u2022 ' + x.s).join('\n');
     out.appendChild(box('Short notes', notes));
     out.appendChild(box('Important words', terms.map(w => w + ' (' + f[w] + ')').join('\n')));
+    const JUNK = new Set(['through', 'about', 'which', 'there', 'their', 'these', 'those', 'would', 'could', 'should', 'while', 'where', 'because', 'before', 'after', 'between', 'during', 'without', 'against', 'other', 'another', 'being', 'having', 'using', 'makes', 'called', 'takes', 'place', 'also', 'than', 'then', 'them', 'they', 'this', 'that', 'with', 'from', 'into', 'when', 'what', 'have', 'has', 'are', 'was', 'were', 'will', 'your', 'says', 'said', 'like', 'such', 'more', 'most', 'very', 'only', 'over', 'under', 'same', 'each', 'both', 'some', 'many', 'much', 'takes']);
     const qs = [];
-    top.slice(0, 5).forEach((x, n) => {
-      const ws = words(x.s).filter(w => f[w] >= 2 && w.length > 4);
-      if (!ws.length) return;
-      const w = ws[0];
-      const blank = x.s.replace(new RegExp('\\b' + w + '\\b', 'i'), '________');
-      qs.push({ q: (n + 1) + '. ' + blank, a: w });
+    const GENERIC = new Set(['process', 'opposite', 'thing', 'things', 'part', 'parts', 'time', 'times', 'place', 'method', 'system', 'example', 'number', 'type', 'kind', 'way', 'ways', 'sort', 'case', 'point', 'idea', 'work', 'works', 'study', 'chapter', 'question', 'answer', 'student', 'students', 'teacher', 'kriya', 'prakriya', 'baat', 'cheez', 'tareeka', 'samay', 'jagah', 'udaharan', 'sankhya']);
+    const GENERIC_HI = new Set(['\u0915\u094d\u0930\u093f\u092f\u093e', '\u092a\u094d\u0930\u0915\u094d\u0930\u093f\u092f\u093e', '\u092c\u093e\u0924', '\u091a\u0940\u091c\u093c', '\u0924\u0930\u0940\u0915\u093e', '\u0938\u092e\u092f', '\u091c\u0917\u0939', '\u0909\u0926\u093e\u0939\u0930\u0923', '\u0938\u0902\u0916\u094d\u092f\u093e']);
+    const BAD_END_HI = /(\u0924\u093e|\u0924\u0947|\u0924\u0940|\u0928\u093e|\u0915\u0930|\u0928\u0947|\u092e\u0947\u0902|\u0938\u0947|\u0915\u093e|\u0915\u0940|\u0915\u0947|\u0939\u0948|\u0939\u0948\u0902|\u0925\u093e|\u0925\u0940|\u0914\u0930|\u091c\u094b|\u092f\u0939|\u0935\u0939|\u0935\u0947|\u092a\u0930|\u0915\u094b|\u092d\u0940|\u0939\u094b|\u0939\u0941\u0906|\u0939\u0941\u0908)$/;
+    const BAD_ROMAN = new Set(['hai', 'hain', 'hota', 'hoti', 'hote', 'karta', 'karti', 'karte', 'karne', 'mein', 'mai', 'se', 'ka', 'ki', 'ke', 'aur', 'jo', 'yeh', 'ye', 'woh', 'wo', 'iske', 'uske', 'liye', 'bhi', 'par', 'ko', 'tha', 'thi', 'the', 'hua', 'hui', 'jismein', 'jisme', 'jiske', 'jiska', 'uska', 'iska', 'banate', 'banata', 'banati', 'lete', 'leti', 'chhodte', 'sokhti', 'banti']);
+    const dev = s => /[\u0900-\u097f]/.test(s);
+    const okWord = w => {
+      if (dev(w)) return false;
+      if (STOP.has(w) || JUNK.has(w) || GENERIC.has(w) || BAD_ROMAN.has(w)) return false;
+      return w.length >= 6;
+    };
+    const CUE = /\b(is|are|was|were|called|means|known|refers)\b|takes place|hota hai|hoti hai|kehlata|kehlati|kaha jata|\u0939\u0948/i;
+    const cloze = []; const used = {};
+    top.forEach(x => {
+      if (cloze.length >= 4) return;
+      const cand = words(x.s).filter(w => okWord(w) && !used[w]);
+      if (!cand.length) return;
+      cand.sort((a, b) => (b.length * 3 + f[b]) - (a.length * 3 + f[a]));
+      const w = cand[0]; used[w] = 1;
+      cloze.push({ s: x.s, w: w });
     });
-    terms.slice(0, 3).forEach((w, n) => qs.push({ q: (qs.length + 1) + '. "' + w + '" kya hai? Apne shabdon me likho.', a: 'Chapter me dekho - "' + w + '" wala hissa padho.' }));
-    const qtext = qs.map(x => x.q).join('\n\n');
-    out.appendChild(box('Practice sawal', qtext));
-    const answers = qs.map((x, n) => (n + 1) + '. ' + x.a).join('\n');
-    const aw = h('div', 'box'); const ahd = h('div', 'hd'); ahd.appendChild(h('b', '', 'Jawab (pehle khud karo)'));
-    const show = h('button', 'btn ghost sm', 'Dikhao'); show.type = 'button';
-    const pre = h('pre', '', answers); pre.style.display = 'none';
-    show.onclick = () => { const vis = pre.style.display !== 'none'; pre.style.display = vis ? 'none' : 'block'; show.textContent = vis ? 'Dikhao' : 'Chhupao'; };
-    ahd.appendChild(show); aw.appendChild(ahd); aw.appendChild(pre); out.appendChild(aw);
-    const all = 'NOTES\n' + notes + '\n\nWORDS\n' + terms.join(', ') + '\n\nQUESTIONS\n' + qtext + '\n\nANSWERS\n' + answers;
+    cloze.forEach(c => qs.push({ q: (qs.length + 1) + '. ' + c.s.replace(new RegExp(c.w, 'i'), '________'), a: c.w }));
+    cloze.filter(c => c.w.length >= 7 && CUE.test(c.s)).slice(0, 2).forEach(c => {
+      qs.push({ q: (qs.length + 1) + '. "' + c.w + '" kya hai? Passage ke hisaab se apne shabdon me likho.', a: c.s.slice(0, 180) });
+    });
+    let qtext = '', answers = '';
+    if (!qs.length && dev(text)) {
+      out.appendChild(h('p', 'muted', 'Devanagari (Hindi/Sanskrit) text ke liye sawal abhi nahi bante - notes aur important words ban gaye hain. Roman Hindi ya English text me sawal bhi aate hain.'));
+    }
+    if (qs.length) {
+      qtext = qs.map(x => x.q).join('\n\n');
+      out.appendChild(box('Practice sawal', qtext));
+      answers = qs.map((x, n) => (n + 1) + '. ' + x.a).join('\n');
+      const aw = h('div', 'box'); const ahd = h('div', 'hd'); ahd.appendChild(h('b', '', 'Jawab (pehle khud karo)'));
+      const show = h('button', 'btn ghost sm', 'Dikhao'); show.type = 'button';
+      const pre = h('pre', '', answers); pre.style.display = 'none';
+      show.onclick = () => { const vis = pre.style.display !== 'none'; pre.style.display = vis ? 'none' : 'block'; show.textContent = vis ? 'Dikhao' : 'Chhupao'; };
+      ahd.appendChild(show); aw.appendChild(ahd); aw.appendChild(pre); out.appendChild(aw);
+    }
+    const all = 'NOTES\n' + notes + '\n\nWORDS\n' + terms.join(', ') + (qtext ? '\n\nQUESTIONS\n' + qtext + '\n\nANSWERS\n' + answers : '');
     out.appendChild(copyBtn(all, 'Sab copy karo'));
     const hist = store('notes', []); hist.unshift({ d: today(), s: subj.value, t: text.slice(0, 60) }); save('notes', hist.slice(0, 6));
   };
@@ -183,8 +212,15 @@ reg('report', 'Game test report', 'Building tools', 'tool', 'Test ke baad saaf r
     L.push(bugRows.length ? bugRows.map((b, i) => (i + 1) + '. [' + b.s + '] ' + b.w).join('\n') : '- Koi bug nahi mila');
     L.push('');
     L.push('## Aage kya karna hai');
-    const todo = bugRows.filter(b => b.s !== 'Low').map(b => '- Fix: ' + b.w).concat(fail.map(a => '- ' + a + ' dobara test karo'));
-    L.push(todo.length ? todo.join('\n') : '- Sab theek hai, agla feature banao');
+    const todo = [];
+    bugRows.filter(b => b.s !== 'Low').forEach(b => todo.push('- Fix: ' + b.w));
+    fail.forEach(a => todo.push('- ' + a + ' dobara test karo'));
+    if (nt.length) {
+      const shown = nt.slice(0, 5).join(', ') + (nt.length > 5 ? ' aur ' + (nt.length - 5) : '');
+      todo.push('- ' + nt.length + ' cheezein test nahi hui: ' + shown + ' - pehle ye test karo');
+    }
+    if (!todo.length) todo.push(pass.length ? '- Sab theek hai, agla feature banao' : '- Kuch bhi mark nahi hua - har cheez Pass ya Fail karo');
+    L.push(todo.join('\n'));
     const text = L.join('\n');
     out.appendChild(box('Report', text));
     const hist = store('reports', []); hist.unshift({ d: today(), v: ver.value || '-', text }); save('reports', hist.slice(0, 8));

@@ -124,10 +124,11 @@ reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - ro
   function render() {
     const p = store('examPlan', null); out.innerHTML = '';
     if (!p) { out.appendChild(h('p', 'muted', 'Pehle plan banao.')); return; }
-    const done = p.items.filter(i => i.done).length;
+    const study = p.items.filter(i => !i.rev), revs = p.items.length - study.length;
+    const done = study.filter(i => i.done).length;
     const top = h('div', 'box');
-    top.appendChild(h('b', '', p.items.length + ' chapters \u00b7 ' + done + ' ho gaye \u00b7 exam ' + niceDate(p.exam)));
-    const bar = h('div', 'bar'); const fill = h('i'); fill.style.width = Math.round(done / p.items.length * 100) + '%'; bar.appendChild(fill); top.appendChild(bar);
+    top.appendChild(h('b', '', study.length + ' chapters \u00b7 ' + done + ' ho gaye \u00b7 exam ' + niceDate(p.exam) + (revs ? ' \u00b7 ' + revs + ' revision din' : '')));
+    const bar = h('div', 'bar'); const fill = h('i'); fill.style.width = Math.round(done / Math.max(1, study.length) * 100) + '%'; bar.appendChild(fill); top.appendChild(bar);
     out.appendChild(top);
     const todays = p.items.filter(i => i.date === today());
     out.appendChild(h('h3', '', 'Aaj ka portion (' + todays.length + ')'));
@@ -152,18 +153,41 @@ reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - ro
     const perDay = Math.max(1, parseInt(mins.value, 10) || 60);
     const start = new Date(); start.setHours(0, 0, 0, 0);
     const end = new Date(exam + 'T00:00:00');
-    const total = Math.max(1, Math.floor((end - start) / 86400000));
-    const studyDays = Math.max(1, total - 7); // last week = revision
-    const perDayCount = Math.max(1, Math.ceil(list.length / studyDays));
+    const total = Math.floor((end - start) / 86400000);
+    if (!(total > 0)) {
+      save('examPlan', null); render();
+      out.appendChild(h('p', 'muted', 'Exam ki tareekh aaj ya usse pehle hai - aage ki koi tareekh daalo.'));
+      return;
+    }
+    const perDayCount = Math.max(1, Math.ceil(list.length / total));
+    const studyDays = Math.ceil(list.length / perDayCount);
+    const revDays = Math.max(0, total - studyDays);
+    const recapPer = revDays === 0 ? Math.max(1, Math.floor(perDay * 0.2 / perDayCount)) : 0;
+    const chapterMins = Math.max(1, Math.floor((perDay - recapPer * perDayCount) / perDayCount));
     const items = []; let i = 0, d = 0, k = 0;
     while (i < list.length) {
       const day = ds(addDays(start, d));
       const chunk = list.slice(i, i + perDayCount); i += perDayCount;
-      chunk.forEach(c => items.push({ id: 'e' + Date.now() + '-' + (k++), ch: c, date: day, mins: Math.round(perDay / chunk.length), done: false }));
+      chunk.forEach(c => items.push({ id: 'e' + Date.now() + '-' + (k++), ch: c, date: day, mins: chapterMins, done: false }));
       d++; if (d > 400) break;
+    }
+    const half = Math.max(1, Math.ceil(list.length / 2));
+    for (let r = 0; r < revDays; r++) {
+      const day = ds(addDays(start, studyDays + r));
+      let ch;
+      if (r === revDays - 1) ch = 'Revision - sab chapters: ' + list.join(', ');
+      else {
+        const s = (r * half) % list.length; const part = [];
+        for (let q = 0; q < half; q++) part.push(list[(s + q) % list.length]);
+        ch = 'Revision - ' + part.join(', ');
+      }
+      if (ch.length > 110) ch = ch.slice(0, 107) + '...';
+      items.push({ id: 'e' + Date.now() + '-r' + r, ch: ch, date: day, mins: perDay, done: false, rev: true });
     }
     save('examPlan', { exam, items });
     render();
+    if (!revDays) out.appendChild(h('p', 'muted', total === 1 ? 'Kal exam hai - aaj hi sab karna hoga, alag revision din nahi hai. Har chapter ke baad ' + recapPer + ' minute dohrao.' : 'Revision ke liye din nahi bacha - roz jo padha use agle din 10 minute dohrao.'));
+    if (perDayCount >= 3) out.appendChild(h('p', 'muted', 'Is waqt me ' + perDayCount + ' chapters roz padhne padenge - poora syllabus gahrai se nahi ho payega. Jo chapters sabse zaroori hain unhe pehle karo.'));
   };
   render();
 });
