@@ -54,7 +54,7 @@ function renderTool(app, id) {
 }
 function renderTools(app) {
   app.appendChild(h('h1', '', 'Tools'));
-  app.appendChild(h('p', 'sub', TOOLS.length + ' batch-1 tools yahan hain, aur ' + toolTotal().toLocaleString('en-IN') + ' automations Automate tab me hain - wahan search box se naam ya kaam se dhoondo. Sab phone per chalte hain, koi login nahi.'));
+  app.appendChild(h('p', 'sub', TOOLS.length + ' tools yahan hain, aur ' + toolTotal().toLocaleString('en-IN') + ' automations Automate tab me hain - wahan search box se naam ya kaam se dhoondo. Sab phone per chalte hain, koi login nahi.'));
   KIND_ORDER.forEach(kind => {
     const group = TOOLS.filter(t => t.kind === kind);
     if (!group.length) return;
