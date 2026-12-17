@@ -160,13 +160,16 @@ footer button{background:none;border:0;color:var(--gold);font:inherit;text-decor
 
   function pastePrompt(){
     var text = input.value.trim();
-    var lens = LENS[kind];
-    return 'Tum ek sakht reviewer ho. Neeche mera likha hua hai.\n' + lens + '\n'
-      + 'Sirf do cheezein do, aur kuch nahi.\n\n'
-      + 'KAMI\n4 se 6 points, har point nayi line me: 1) "mere exact 2 se 8 shabd" | kya kami hai | isse kya nuksan | ab kya karo\n\n'
-      + 'BEHTAR\nWahi cheez, wahi iraada, lekin saaf aur poora - aise likho jaise kisi ko dikhana ho. Roman Hindi me, 150 se 250 shabd. Jo fact pata nahi uski jagah [aisa bracket] chhodo, apne se koi number ya naam mat banao.\n\n'
-      + 'Niyam: tareef nahi. "Clear karo" jaisi khaali salah nahi - KAHAN aur KAISE batao. Devanagari mat likho.\n\n'
-      + 'Mera likha hua:\n"""\n' + (text || '[yahan apna likha hua paste karo]') + '\n"""';
+    var q3 = String.fromCharCode(34,34,34);
+    return 'Tum ek sakht reviewer ho. Neeche mera likha hua hai.\n' + LENS[kind] + '\n'
+      + 'Sirf wahi kami likho jo is text ko padh kar hi pata chale. Jo baat har project par sach hoti hai - "internet chahiye", "test karo", "logon ko batao" - wo mat likho. Jis point ko mere text ke bina bhi koi likh sakta hai, wo point nahi hai.\n'
+      + 'In paanch me se jo mile wahi likho: jo maan liya gaya par likha nahi (permission, login, server, data, paisa, waqt); jo do hisse ek doosre se takrate hain; jo jaisa likha hai waisa ban hi nahi sakta; jo ship ke baad hi tootega (quota, ban, privacy, battery, kitne log); jise baad me pata chalega aur tab badalna mehnga hoga.\n'
+      + 'Har point me batao wo kab aur kaise phootega.\n\n'
+      + 'Sirf do hisse do, aur kuch nahi.\n'
+      + 'KAMI\n4 se 6 points, har point nayi line me: 1) "mere exact 2 se 8 shabd" | kya kami hai | kab aur kaise phootega | ab kya karo\n'
+      + 'BEHTAR\nWahi cheez, wahi iraada, saaf aur poora - aise likho jaise kisi ko dikhana ho. Roman Hindi me, 150 se 250 shabd. Jo fact pata nahi uski jagah [bracket] chhodo, apne se koi number ya naam mat banao.\n'
+      + 'Niyam: tareef nahi, Devanagari nahi.\n\n'
+      + 'Mera likha hua:\n' + q3 + '\n' + (text || '[yahan apna likha hua paste karo]') + '\n' + q3;
   }
 
   function showFallback(prompt){
@@ -222,7 +225,12 @@ footer button{background:none;border:0;color:var(--gold);font:inherit;text-decor
     }).then(function(res){
       var j = res.body || {};
       if (!j.ok) {
-        if (j.error === 'ai_unavailable') {
+        if (j.error === 'resting_today') {
+          setStatus('Aaj ka AI budget poora ho gaya. Sudhaar kal subah phir chalu hoga - tumhara likha hua yahin safe hai. Tab tak neeche wala prompt copy karke kisi bhi free AI me paste karo.', true);
+          showFallback(j.fallback_prompt);
+        } else if (j.error === 'too_many_requests') {
+          setStatus('Thodi der me dobara - ek minute ka gap rakho.', true);
+        } else if (j.error === 'ai_unavailable') {
           setStatus('AI se jawab nahi aaya. Tumhara likha hua safe hai - dobara try karo.', true);
           showFallback(j.fallback_prompt);
         } else if (j.error === 'too_long') {
