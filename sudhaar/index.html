@@ -243,7 +243,12 @@ footer button{background:none;border:0;color:var(--gold);font:inherit;text-decor
       last = j;
       render();
       save();
-      setStatus('Ho gaya - ' + ((Date.now() - started) / 1000).toFixed(1) + 's me.', false);
+      var secs = ((Date.now() - started) / 1000).toFixed(1);
+      if (j.budget && j.budget.degraded) {
+        setStatus('Ho gaya - ' + secs + 's me. Ek baat: aaj din ka hisaab counter se nahi mil raha, isliye Sudhaar apne hisaab se chal raha hai. Kaam theek hai, bas din ka limit abhi kisi ke paas nahi - thodi der me phir jud jayega.', false);
+      } else {
+        setStatus('Ho gaya - ' + secs + 's me.', false);
+      }
     }).catch(function(){
       setStatus('Internet se baat nahi ho payi. Tumhara likha hua safe hai.', true);
       showFallback();
