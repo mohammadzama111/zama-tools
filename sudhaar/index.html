@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081712">
+<title>Sudhaar - Zama OS</title>
+<meta name="description" content="Jo bhi likho - text, idea, features, project - kami point by point aur behtar version. Free, koi login nahi.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23081712'/><text x='50' y='70' font-size='58' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23e8c06a'>S</text></svg>">
+<style>
+:root{--bg:#081712;--card:#102a21;--card2:#153429;--line:#1f4536;--gold:#e8c06a;--text:#eef5f1;--dim:#95ada2;--ok:#6fdc9b;--bad:#f0908f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--gold);text-decoration:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px 11px;background:linear-gradient(180deg,rgba(8,23,18,.99),rgba(8,23,18,.9));border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:19px;letter-spacing:2.6px}
+.brand i{color:var(--gold);font-style:normal}
+.tag{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:4px 9px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:14px 14px 46px}
+body.embed header{display:none}
+body.embed main{padding-top:10px}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 13px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 11px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:7px 13px;font:500 13.5px/1 inherit;cursor:pointer}
+.chip.on{background:rgba(232,192,106,.12);border-color:#7a6230;color:var(--gold)}
+textarea{width:100%;min-height:158px;background:#0b2019;border:1px solid var(--line);border-radius:14px;color:var(--text);font:15.5px/1.55 inherit;padding:13px;resize:vertical}
+textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+textarea::placeholder{color:#6b8579}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:9px 0 0}
+.row.end{justify-content:flex-end}
+.mini{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:8px 13px;font:500 13px/1 inherit;cursor:pointer}
+.mini.on{border-color:#7a6230;color:var(--gold)}
+.mini:active{background:var(--card2)}
+.count{font-size:12px;color:var(--dim);margin-left:auto}
+.btn{display:block;width:100%;background:var(--gold);color:#12241c;border:0;border-radius:14px;padding:15px 16px;font:700 16px/1 inherit;margin:12px 0 0;cursor:pointer}
+.btn:active{opacity:.86}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--line);font-weight:600;font-size:15px;padding:13px}
+.status{font-size:13.5px;color:var(--dim);margin:11px 0 0;display:none}
+.status.show{display:block}
+.status.err{color:var(--bad)}
+.dots:after{content:'';animation:d 1.2s steps(4,end) infinite}
+@keyframes d{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 9px}
+.head h2{margin:0;font-size:12px;letter-spacing:1.7px;text-transform:uppercase;color:var(--gold)}
+.gaps{display:grid;gap:9px}
+.gap{background:linear-gradient(160deg,var(--card),#0c2219);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+.gap .n{float:right;font-size:11.5px;color:var(--dim)}
+.gap .q{color:var(--gold);font-size:14.5px;margin:0 0 7px}
+.gap .l{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);margin:7px 0 1px}
+.gap p{margin:0;font-size:14.5px;line-height:1.5}
+.better{background:linear-gradient(160deg,var(--card),#0c2219);border:1px solid var(--line);border-radius:14px;padding:13px;white-space:pre-wrap;font-size:15px;line-height:1.62}
+.raw{white-space:pre-wrap;font-size:14.5px;line-height:1.6}
+.fb{margin:16px 0 0;border:1px dashed #3a5f4d;border-radius:14px;padding:12px;background:rgba(21,52,41,.5)}
+.fb p{margin:0 0 9px;font-size:13.5px;color:var(--dim)}
+.fb textarea{min-height:120px;font-size:13px}
+footer{color:var(--dim);font-size:12px;text-align:center;margin:30px 0 0;line-height:1.9}
+footer button{background:none;border:0;color:var(--gold);font:inherit;text-decoration:underline;padding:0;cursor:pointer}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SUDHAAR<i>.</i></div>
+  <span class="tag">ZAMA OS</span>
+</header>
+<main>
+  <p class="sub">Jo bhi likho - text, idea, features, project ya bolkar - do cheezein milengi: kahan kami hai, aur usi baat ka behtar version.</p>
+
+  <div class="chips" id="kinds">
+    <button class="chip on" data-kind="text">Text</button>
+    <button class="chip" data-kind="idea">Idea</button>
+    <button class="chip" data-kind="features">Features</button>
+    <button class="chip" data-kind="project">Project</button>
+    <button class="chip" data-kind="speak">Bolkar</button>
+  </div>
+
+  <textarea id="in" maxlength="8000" placeholder="Yahan likho ya paste karo...&#10;&#10;Jaise: Mujhe ek app banana hai jisme log roz ka hisaab bolke likhwa sake. Free rahe. Sab log use kar sake."></textarea>
+
+  <div class="row">
+    <button class="mini" id="mic" hidden>🎤 Bolke likho</button>
+    <span class="count" id="count">0</span>
+  </div>
+
+  <button class="btn" id="go">Sudhaar dikhao</button>
+  <p class="status" id="status"></p>
+
+  <section id="out" hidden>
+    <div class="head"><h2>Kami</h2><button class="mini" data-copy="gaps">Copy</button></div>
+    <div class="gaps" id="gaps"></div>
+    <div class="head"><h2>Behtar version</h2><button class="mini" data-copy="better">Copy</button></div>
+    <div class="better" id="better"></div>
+    <div class="row end" style="margin-top:12px">
+      <button class="mini" id="again">Dobara</button>
+      <button class="mini" id="fresh">Naya</button>
+    </div>
+  </section>
+
+  <div class="fb" id="fb" hidden>
+    <p>AI se baat nahi ho payi. Tumhara likha hua safe hai. Neeche wala prompt copy karke kisi bhi free AI (ChatGPT, Gemini) me paste karo - wahi jawab milega.</p>
+    <textarea id="fbtext" readonly></textarea>
+    <div class="row end"><button class="mini" id="fbcopy">Prompt copy karo</button></div>
+  </div>
+
+  <footer>
+    Free hai. Koi login nahi. Jarvis ke free AI se chalta hai.<br>
+    <button id="pastePrompt">Prompt copy karo (kisi bhi AI ke liye)</button>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var ENGINE = 'https://zama-sudhaar.vercel.app/api/improve';
+  if (ENGINE.indexOf('__') === 0) ENGINE = '/api/improve';
+
+  var LENS = {
+    text: 'Ye ek likha hua TEXT hai (message, caption, post, paragraph). Dekho: kaun padhega aur use kya samajh aayega, shuru me mudda hai ya bhoomika, kaun sa vakya adhoora ya gol hai, kaun si baat do baar likhi hai, kaun sa daawa bina pakad ka hai, aur kya padhne wale ko karna chahiye wo saaf hai.',
+    idea: 'Ye ek IDEA hai. Dekho: kis ka dard ye hal karta hai aur wo kaun hai, aaj log ye kaam kaise karte hain, isme naya kya hai, sabse chhota version kya hoga, kis wajah se ye mar sakta hai, aur use pata kaise chalega ki ye chal raha hai.',
+    features: 'Ye FEATURES ki list hai. Dekho: kaun sa feature adhoora likha hai, kaun sa doosre se takra raha hai, kya maan liya gaya hai par likha nahi (permission, login, server, internet, paisa), banane par kya tootega, aur user ko kya samajh nahi aayega.',
+    project: 'Ye ek PROJECT ki baat hai. Dekho: maksad kya hai, kaam kaise chalega, kitna bada aur kitne din ka hai, kya khatra hai, kya cheez ruk jayegi to sab ruk jayega, aur agla ek kadam kya hai.',
+    speak: 'Ye kisi ke BOLE hue ki baat hai (voice note jaisi). Dekho: sunne wale ko kahan samajh nahi aayega, kaun sa reference saaf nahi hai, kahan baat ghoom rahi hai, kya cheez chhoot gayi hai, aur kya bina bataye maan liya gaya hai.'
+  };
+
+  function $(id){ return document.getElementById(id); }
+  var input = $('in'), kinds = $('kinds'), go = $('go'), status = $('status'),
+      out = $('out'), gapsEl = $('gaps'), betterEl = $('better'), fb = $('fb'),
+      fbtext = $('fbtext'), count = $('count'), mic = $('mic');
+  var kind = 'text', last = null, busy = false;
+
+  if (/[?&]embed=1/.test(location.search)) document.body.classList.add('embed');
+
+  function save(){
+    try {
+      localStorage.setItem('sudhaar.text', input.value);
+      localStorage.setItem('sudhaar.kind', kind);
+      if (last) localStorage.setItem('sudhaar.last', JSON.stringify(last));
+      else localStorage.removeItem('sudhaar.last');
+    } catch(e){}
+  }
+  function load(){
+    try {
+      var t = localStorage.getItem('sudhaar.text'); if (t) input.value = t;
+      var k = localStorage.getItem('sudhaar.kind'); if (k && LENS[k]) setKind(k, true);
+      var l = localStorage.getItem('sudhaar.last'); if (l) { last = JSON.parse(l); render(); }
+    } catch(e){}
+    setCount();
+  }
+  function setCount(){ count.textContent = input.value.length + ' / 8000'; }
+
+  function setKind(k, quiet){
+    kind = k;
+    [].forEach.call(kinds.children, function(b){ b.classList.toggle('on', b.getAttribute('data-kind') === k); });
+    if (!quiet) { save(); }
+  }
+
+  function setStatus(msg, isErr, spin){
+    status.textContent = msg || '';
+    status.className = 'status' + (msg ? ' show' : '') + (isErr ? ' err' : '') + (spin ? ' dots' : '');
+  }
+
+  function pastePrompt(){
+    var text = input.value.trim();
+    var lens = LENS[kind];
+    return 'Tum ek sakht reviewer ho. Neeche mera likha hua hai.\n' + lens + '\n'
+      + 'Sirf do cheezein do, aur kuch nahi.\n\n'
+      + 'KAMI\n4 se 6 points, har point nayi line me: 1) "mere exact 2 se 8 shabd" | kya kami hai | isse kya nuksan | ab kya karo\n\n'
+      + 'BEHTAR\nWahi cheez, wahi iraada, lekin saaf aur poora - aise likho jaise kisi ko dikhana ho. Roman Hindi me, 150 se 250 shabd. Jo fact pata nahi uski jagah [aisa bracket] chhodo, apne se koi number ya naam mat banao.\n\n'
+      + 'Niyam: tareef nahi. "Clear karo" jaisi khaali salah nahi - KAHAN aur KAISE batao. Devanagari mat likho.\n\n'
+      + 'Mera likha hua:\n"""\n' + (text || '[yahan apna likha hua paste karo]') + '\n"""';
+  }
+
+  function showFallback(prompt){
+    fbtext.value = prompt || pastePrompt();
+    fb.hidden = false;
+  }
+
+  function render(){
+    if (!last) { out.hidden = true; return; }
+    gapsEl.innerHTML = '';
+    var gaps = last.gaps || [];
+    if (gaps.length) {
+      gaps.forEach(function(g, i){
+        var d = document.createElement('div');
+        d.className = 'gap';
+        var h = '<span class="n">' + (i + 1) + '</span>';
+        if (g.quote) h += '<p class="q">&ldquo;' + esc(g.quote) + '&rdquo;</p>';
+        if (g.kami) h += '<div class="l">Kami</div><p>' + esc(g.kami) + '</p>';
+        if (g.kyun) h += '<div class="l">Kyun</div><p>' + esc(g.kyun) + '</p>';
+        if (g.fix) h += '<div class="l">Kya karo</div><p>' + esc(g.fix) + '</p>';
+        d.innerHTML = h;
+        gapsEl.appendChild(d);
+      });
+    } else {
+      var r = document.createElement('div');
+      r.className = 'better raw';
+      r.textContent = last.gaps_raw || 'Kami wala hissa nahi aaya. Dobara try karo.';
+      gapsEl.appendChild(r);
+    }
+    betterEl.textContent = last.better || 'Behtar version nahi aaya. Dobara try karo.';
+    out.hidden = false;
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function run(){
+    var text = input.value.trim();
+    if (!text) { setStatus('Pehle kuch likho ya bolo.', true); input.focus(); return; }
+    if (busy) return;
+    busy = true;
+    go.disabled = true;
+    fb.hidden = true;
+    setStatus('Sudhaar raha hoon', false, true);
+    var started = Date.now();
+    fetch(ENGINE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, kind: kind })
+    }).then(function(r){
+      return r.json().then(function(j){ return { ok: r.ok, body: j }; });
+    }).then(function(res){
+      var j = res.body || {};
+      if (!j.ok) {
+        if (j.error === 'ai_unavailable') {
+          setStatus('AI se jawab nahi aaya. Tumhara likha hua safe hai - dobara try karo.', true);
+          showFallback(j.fallback_prompt);
+        } else if (j.error === 'too_long') {
+          setStatus('Bahut lamba hai. ' + j.max + ' akshar tak likho.', true);
+        } else {
+          setStatus('Kuch gadbad ho gayi (' + (j.error || 'error') + '). Tumhara likha hua safe hai.', true);
+        }
+        return;
+      }
+      last = j;
+      render();
+      save();
+      setStatus('Ho gaya - ' + ((Date.now() - started) / 1000).toFixed(1) + 's me.', false);
+    }).catch(function(){
+      setStatus('Internet se baat nahi ho payi. Tumhara likha hua safe hai.', true);
+      showFallback();
+    }).then(function(){
+      busy = false;
+      go.disabled = false;
+    });
+  }
+
+  function copy(text, btn){
+    var done = function(){
+      var old = btn.textContent;
+      btn.textContent = 'Copy ho gaya';
+      setTimeout(function(){ btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.className = 'sr';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  input.addEventListener('input', function(){ setCount(); save(); });
+  kinds.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (b) setKind(b.getAttribute('data-kind'));
+  });
+  go.addEventListener('click', run);
+  $('again').addEventListener('click', run);
+  $('fresh').addEventListener('click', function(){
+    input.value = ''; last = null; out.hidden = true; fb.hidden = true;
+    setCount(); save(); setStatus(''); input.focus();
+  });
+  [].forEach.call(document.querySelectorAll('[data-copy]'), function(b){
+    b.addEventListener('click', function(){
+      if (!last) return;
+      if (b.getAttribute('data-copy') === 'gaps') {
+        var lines = (last.gaps || []).map(function(g, i){
+          return (i + 1) + ') ' + (g.quote ? '"' + g.quote + '" | ' : '') + g.kami + (g.kyun ? ' | ' + g.kyun : '') + (g.fix ? ' | ' + g.fix : '');
+        });
+        copy(last.gaps_raw || lines.join('\n'), b);
+      } else {
+        copy(last.better || '', b);
+      }
+    });
+  });
+  $('pastePrompt').addEventListener('click', function(){ showFallback(); fb.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  $('fbcopy').addEventListener('click', function(){ copy(fbtext.value, this); });
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    mic.hidden = false;
+    var rec = new SR(), listening = false, base = '';
+    rec.lang = 'hi-IN'; rec.interimResults = true; rec.continuous = false;
+    mic.addEventListener('click', function(){
+      if (listening) { rec.stop(); return; }
+      base = input.value ? input.value.replace(/\s+$/, '') + ' ' : '';
+      try { rec.start(); } catch(e){}
+    });
+    rec.onstart = function(){ listening = true; mic.classList.add('on'); mic.textContent = '⏹ Sun raha hoon'; };
+    rec.onend = function(){ listening = false; mic.classList.remove('on'); mic.textContent = '🎤 Bolke likho'; save(); };
+    rec.onerror = function(){ setStatus('Mic se nahi sun paya. Neeche likh do.', true); };
+    rec.onresult = function(ev){
+      var txt = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      input.value = base + txt;
+      setCount();
+    };
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
