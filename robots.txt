@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mohammadzama111.github.io/zama-tools/sitemap.xml
