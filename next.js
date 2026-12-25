@@ -9,7 +9,7 @@
  if (document.querySelector('script[src="' + f + '"]')) continue;
  if (document.querySelector('script[src$="/' + f + '"]')) continue;
  if (document.querySelector('script[src^="' + f + '?v="]')) continue;
- tags += ' <\/script>';
+ tags += '<script src="' + f + '?v=' + BUILD + '"><\/script>';
  }
  if (!tags) return;
  if (document.readyState === 'loading') document.write(tags);
