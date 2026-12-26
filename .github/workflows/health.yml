@@ -1,0 +1,46 @@
+name: health
+
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  push:
+    paths:
+      - '.github/workflows/health.yml'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Har live kaam check karo
+        run: |
+          set -u
+          fail=0
+          check() {
+            name="$1"; url="$2"; expect="$3"
+            code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 25 -L "$url" 2>/tmp/err) || code=000
+            if [ "$code" != "200" ]; then
+              echo "::error::$name -> HTTP $code ($url)"
+              fail=1
+              return
+            fi
+            if [ -n "$expect" ] && ! grep -qF -- "$expect" /tmp/body; then
+              echo "::error::$name -> content missing: $expect ($url)"
+              fail=1
+              return
+            fi
+            echo "ok  $name  ($code)  $url"
+          }
+          check "Zama OS tools" "https://mohammadzama111.github.io/zama-tools/" "1,030"
+          check "Zama OS home" "https://zamaos.vercel.app/" "ZAMA OS"
+          check "Zama OS privacy" "https://zamaos.vercel.app/privacy" ""
+          check "Zama OS terms" "https://zamaos.vercel.app/terms" ""
+          check "Zama OS contact" "https://zamaos.vercel.app/contact" ""
+          check "Zama OS apk" "https://zamaos.vercel.app/ZamaOS-1.5.apk" ""
+          check "bio site" "https://mohammadzama111.github.io/" ""
+          check "bio terms" "https://mohammadzama111.github.io/terms.html" ""
+          check "Husaini Library" "https://zama-shia-book-library.vercel.app/" ""
+          check "Zama City" "https://zamacity.vercel.app/" ""
+          check "Street Empire" "https://zamacity.vercel.app/street-empire.html" ""
+          if [ "$fail" != "0" ]; then echo "kuch kaam toota hai"; exit 1; fi
+          echo "sab kaam theek"
