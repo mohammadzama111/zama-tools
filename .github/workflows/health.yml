@@ -32,6 +32,7 @@ jobs:
             echo "ok  $name  ($code)  $url"
           }
           check "Zama OS tools" "https://mohammadzama111.github.io/zama-tools/" "1,030"
+          check "Zama OS tools title" "https://mohammadzama111.github.io/zama-tools/" "Zama OS"
           check "Zama OS home" "https://zamaos.vercel.app/" "ZAMA OS"
           check "Zama OS privacy" "https://zamaos.vercel.app/privacy" ""
           check "Zama OS terms" "https://zamaos.vercel.app/terms" ""
