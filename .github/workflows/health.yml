@@ -62,3 +62,20 @@ jobs:
         run: |
           set -o pipefail
           node .github/scripts/count-tools.js https://mohammadzama111.github.io/zama-tools/ 1000 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+  speed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm i playwright@1 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+      - name: Speed (3 run, median, threshold)
+        run: |
+          set -o pipefail
+          node .github/scripts/speed.js 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
