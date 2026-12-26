@@ -9,9 +9,14 @@ jobs:
     steps:
       - name: Machine kitni badi hai
         run: |
-          echo "CPU: $(nproc)"
-          free -h
-          df -h /
+          {
+            echo "### Machine"
+            echo '```'
+            echo "CPU cores: $(nproc)"
+            free -h
+            df -h /
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Badi file banao aur process karo
         run: |
           set -e
@@ -20,3 +25,9 @@ jobs:
           /usr/bin/time -f "gzip took %e s" gzip -k /tmp/big.bin
           ls -lh /tmp/big.bin.gz
           sha256sum /tmp/big.bin.gz | cut -c1-32
+          {
+            echo "### Badi file"
+            echo '```'
+            ls -lh /tmp/big.bin /tmp/big.bin.gz
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
