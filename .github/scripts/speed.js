@@ -13,6 +13,7 @@ const URLS = [
   ['husaini-library', 'https://zama-shia-book-library.vercel.app/'],
   ['zama-city', 'https://zamacity.vercel.app/'],
   ['street-empire', 'https://zamacity.vercel.app/street-empire.html'],
+  ['deliberate-fail-test', 'https://no-such-host-zama-test.invalid/'],
 ];
 const RUNS = 3;
 const BASE = '.github/scripts/speed-baseline.json';
