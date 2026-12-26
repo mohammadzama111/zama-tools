@@ -1,7 +1,7 @@
 {
- "name": "Zama OS - 1,030 tools",
+ "name": "Zama OS - 1,040 tools",
  "short_name": "Zama OS",
- "description": "1,030 chhote tools jo phone par chalte hain, bina login.",
+ "description": "1,040 chhote tools jo phone par chalte hain, bina login.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
