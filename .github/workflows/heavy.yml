@@ -1,0 +1,22 @@
+name: heavy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  big-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Machine kitni badi hai
+        run: |
+          echo "CPU: $(nproc)"
+          free -h
+          df -h /
+      - name: Badi file banao aur process karo
+        run: |
+          set -e
+          fallocate -l 1500M /tmp/big.bin
+          ls -lh /tmp/big.bin
+          /usr/bin/time -f "gzip took %e s" gzip -k /tmp/big.bin
+          ls -lh /tmp/big.bin.gz
+          sha256sum /tmp/big.bin.gz | cut -c1-32
