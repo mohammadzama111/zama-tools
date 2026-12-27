@@ -1,0 +1,13 @@
+{
+  "kicker": "ZAMA REEL KIT",
+  "lines": [
+    {"say": "फ़ोन से रील बनाओ", "show": "Phone se reel banao"},
+    {"say": "बिना किसी पेड ऐप के", "show": "Bina kisi paid app ke"},
+    {"say": "कोड से एनिमेशन बनती है", "show": "Code se animation banti hai"},
+    {"say": "अपनी आवाज़, अपने कैप्शन", "show": "Apni awaaz, apne captions"},
+    {"say": "हर सीन डेढ़ सेकंड का", "show": "Har scene dedh second ka"},
+    {"say": "बड़े सफ़ेद बॉक्स में टेक्स्ट", "show": "Bade safed box me text"},
+    {"say": "नीचे प्रोग्रेस बार चलता है", "show": "Neeche progress bar chalta hai"},
+    {"say": "एक कमांड, पूरी रील तैयार", "show": "Ek command, poori reel taiyaar"}
+  ]
+}

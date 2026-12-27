@@ -1,0 +1,7 @@
+{"topic":"PYTHON • DATA TYPES","sticker":"python","lines":[
+ {"say":"Python me har cheez ka apna type hota hai","words":[{"t":"Python","c":"ink"},{"t":"me","c":"ink"},{"t":"har","c":"ink"},{"t":"cheez","c":"ink"},{"t":"ka","c":"ink"},{"t":"type","c":"red"},{"t":"hota","c":"ink"},{"t":"hai","c":"ink"}]},
+ {"say":"int matlab poora number","words":[{"t":"int","c":"red"},{"t":"=","c":"ink"},{"t":"pura","c":"ink"},{"t":"number","c":"green"}]},
+ {"say":"str matlab text","words":[{"t":"str","c":"red"},{"t":"=","c":"ink"},{"t":"text","c":"green"}]},
+ {"say":"type se pata karo","words":[{"t":"type()","c":"red"},{"t":"se","c":"ink"},{"t":"pata","c":"ink"},{"t":"karo","c":"ink"}]},
+ {"say":"Ye teen sabse zyada use hote hain","words":[{"t":"Yahi","c":"ink"},{"t":"teen","c":"ink"},{"t":"sabse","c":"ink"},{"t":"zyada","c":"green"},{"t":"use","c":"ink"}]}
+]}

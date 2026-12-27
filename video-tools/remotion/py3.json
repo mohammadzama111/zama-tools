@@ -1,0 +1,6 @@
+{"topic":"PYTHON • LOOPS","sticker":"loop","lines":[
+ {"say":"Loop se ek kaam baar baar hota hai","words":[{"t":"Loop","c":"red"},{"t":"se","c":"ink"},{"t":"kaam","c":"ink"},{"t":"baar","c":"ink"},{"t":"baar","c":"green"}]},
+ {"say":"For range se ginti karo","words":[{"t":"for","c":"red"},{"t":"range()","c":"red"},{"t":"se","c":"ink"},{"t":"ginti","c":"green"}]},
+ {"say":"While tab tak jab tak shart sahi hai","words":[{"t":"while","c":"red"},{"t":"jab","c":"ink"},{"t":"tak","c":"ink"},{"t":"shart","c":"green"}]},
+ {"say":"Ginti hamesha zero se shuru hoti hai","words":[{"t":"Ginti","c":"ink"},{"t":"0","c":"red"},{"t":"se","c":"ink"},{"t":"shuru","c":"green"}]}
+]}

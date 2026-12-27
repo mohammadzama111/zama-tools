@@ -1,0 +1,6 @@
+{"topic":"PYTHON • LISTS","sticker":"list","lines":[
+ {"say":"List me ek se zyada cheezein rakhi jaati hain","words":[{"t":"List","c":"red"},{"t":"me","c":"ink"},{"t":"kai","c":"ink"},{"t":"cheezein","c":"ink"}]},
+ {"say":"Square bracket se list banti hai","words":[{"t":"[ ]","c":"red"},{"t":"se","c":"ink"},{"t":"list","c":"green"},{"t":"banti","c":"ink"},{"t":"hai","c":"ink"}]},
+ {"say":"Index zero se shuru hota hai","words":[{"t":"Index","c":"red"},{"t":"0","c":"green"},{"t":"se","c":"ink"},{"t":"shuru","c":"ink"}]},
+ {"say":"append se aakhir me jodo","words":[{"t":".append()","c":"red"},{"t":"se","c":"ink"},{"t":"aakhir","c":"ink"},{"t":"me","c":"ink"},{"t":"jodo","c":"green"}]}
+]}
