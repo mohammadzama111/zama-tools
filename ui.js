@@ -76,6 +76,21 @@ var ZUI = (function () {
     if (u) b += Math.min(5, Math.round(Math.log(u + 1) * 2));
     return b;
   }
+  /* Typo hone par bhi sahi tool mile - Fuse.js (vendor/fuse.min.js se window.Fuse aata hai).
+     Guard hai: agar Fuse load na ho to search pehle jaisa hi chalta rahega. */
+  var FUSE = null, FUSE_N = 0;
+  function fuseIndex() {
+    if (!window.Fuse) return null;
+    if (FUSE && FUSE_N === AUTOS.length) return FUSE;
+    try {
+      FUSE = new window.Fuse(index(), {
+        keys: [{ name: 'n', weight: 2 }, { name: 'all', weight: 1 }],
+        threshold: 0.4, ignoreLocation: true, minMatchCharLength: 2
+      });
+      FUSE_N = AUTOS.length;
+    } catch (e) { FUSE = null; }
+    return FUSE;
+  }
   function search(q) {
     var words = norm(q).split(' ').filter(Boolean);
     if (!words.length) return [];
@@ -100,6 +115,20 @@ var ZUI = (function () {
       });
       if (ok) hits.push({ t: t, s: score + boost(q, t.id) });
     });
+    if (hits.length < 3) {
+      var fz = fuseIndex();
+      if (fz) {
+        var have = {};
+        hits.forEach(function (x) { have[x.t.id] = 1; });
+        try {
+          fz.search(q).slice(0, 12).forEach(function (r) {
+            if (have[r.item.id]) return;
+            have[r.item.id] = 1;
+            hits.push({ t: r.item, s: (1 - (r.score || 0)) * 3 + boost(q, r.item.id) + 0.5 });
+          });
+        } catch (e) { }
+      }
+    }
     hits.sort(function (a, b) { return b.s - a.s || a.t.name.length - b.t.name.length; });
     return hits.slice(0, 24).map(function (x) { return x.t; });
   }

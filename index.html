@@ -1451,7 +1451,8 @@ function renderRules(app) {
   app.appendChild(no);
 }
 </script>
-<script src="ui.js?v=7fe31e94"></script>
+<script type="module">import Fuse from './fuse.min.js'; window.Fuse = Fuse;</script>
+<script src="ui.js?v=fuse7"></script>
 <script>
 function seedLog() {
   save('tools', TOOLS.length);
