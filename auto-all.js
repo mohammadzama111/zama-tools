@@ -14478,7 +14478,7 @@ auto('qr-code-image', 'QR code banao', 'Text ya link likho - QR code ka image li
     var altBox = h('div'); wrap.appendChild(altBox);
     var row = h('div', 'row'); row.style.marginTop = '8px';
     var go = h('button', 'btn', 'Chalao'); go.type = 'button';
-    var chainSel = document.createElement('select');
+    var chainSel = document.createElement('select'); chainSel.setAttribute('aria-label', 'Chain chuno');
     function paintChains() {
       chainSel.innerHTML = '';
       var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Khud (brain chune)'; chainSel.appendChild(o0);

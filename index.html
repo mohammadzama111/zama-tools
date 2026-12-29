@@ -150,7 +150,7 @@ function copyBtn(text, label) { const b = h('button', 'btn ghost sm', label || '
 function field(label, node) { const w = h('label', 'field'); w.appendChild(h('span', 'lbl', label)); w.appendChild(node); return w; }
 function ta(ph, rows) { const t = h('textarea'); t.placeholder = ph || ''; if (rows) t.rows = rows; return t; }
 function inp(ph, type) { const i = h('input'); i.type = type || 'text'; i.placeholder = ph || ''; return i; }
-function sel(opts) { const s = document.createElement('select'); opts.forEach(o => { const op = h('option', '', o); op.value = o; s.appendChild(op); }); return s; }
+function sel(opts, label) { const s = document.createElement('select'); s.setAttribute('aria-label', label || 'Vikalp chuno'); opts.forEach(o => { const op = h('option', '', o); op.value = o; s.appendChild(op); }); return s; }
 function box(title, text, extra) {
   const b = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', title));
   if (text != null) hd.appendChild(copyBtn(text)); if (extra) hd.appendChild(extra);
