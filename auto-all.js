@@ -14468,7 +14468,7 @@ auto('qr-code-image', 'QR code banao', 'Text ya link likho - QR code ka image li
   function work(app) {
     var wrap = h('div', 'box');
     wrap.appendChild(h('b', '', 'Ek jagah kaam'));
-    wrap.appendChild(h('div', 'muted', 'Jo karna hai likho - jaise "kitab ka cover", "csv saaf karo aur duplicate nikaalo". Ye khud tool ya tools ki tarteeb chunta hai, chala kar ek jawab deta hai. Galat lage to ek tap me badal sakte ho.'));
+    wrap.appendChild(h('div', 'muted', 'Jo karna hai likho - jaise "kitab ka cover" ya "csv saaf karo". Ye tool ya tools ki tarteeb dhoondh kar dikhata hai; chalana tum dabao, apne aap kuch nahi chalta. Galat lage to ek tap me badal sakte ho.'));
     var input = ta('Yahan likho ya paste karo - jo karna hai, ya jo data hai', 4);
     wrap.appendChild(input);
     var dataBox = ta('Data (optional): agar upar sirf kaam likha hai to apna data yahan paste karo', 3);
@@ -14665,7 +14665,7 @@ auto('qr-code-image', 'QR code banao', 'Text ya link likho - QR code ka image li
         aiRow.appendChild(field('AI endpoint (server par, key page me nahi)', u));
         aiRow.appendChild(h('div', 'muted', 'AI ko sirf itna jata hai: tumhara text (500 akshar tak) aur 8 qareeb tools ke naam. Koi key page me nahi hai. Roz ki free limit khatam ho jaye ya net na ho to neeche wali shabd matching hi chalti hai, aur saaf likha aata hai.'));
       } else {
-        aiRow.appendChild(h('div', 'muted', 'AI band hai - sirf shabd matching chalti hai, kuch bahar nahi jata.'));
+        aiRow.appendChild(h('div', 'muted', 'AI band hai - sirf shabd matching chalta hai, kuch bahar nahi jata.'));
       }
     }
     paintAi();
