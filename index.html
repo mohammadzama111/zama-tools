@@ -457,7 +457,7 @@ reg('notes', 'Chapter se notes', 'Building tools', 'tool', 'Chapter paste karo -
 const AREAS = ['Jump', 'Bike riding', 'HUD / buttons', 'Controls', 'Traffic / cars', 'NPC', 'Sound', 'Loading speed', 'Save / login'];
 reg('report', 'Game test report', 'Building tools', 'tool', 'Test ke baad saaf report - kya theek, kya kharab, kya fix karna hai.', box2 => {
   box2.appendChild(h('h2', '', 'Game test report'));
-  const ver = inp('v0.1.140'), dev = inp('Phone / device');
+  const ver = inp('Version - jaise 1.2.3'), dev = inp('Phone / device');
   dev.value = 'Infinix Smart 9 HD (32-bit)';
   const row1 = h('div', 'row'); row1.appendChild(field('Build version', ver)); row1.appendChild(field('Device', dev));
   box2.appendChild(row1);
@@ -718,7 +718,7 @@ reg('exam', 'Exam plan', 'Automating work', 'software', 'Exam ki tareekh do - ro
 </script>
 <script>
 const DASH = [
-  { n: 'Husaini Library', u: 'https://zama-shai-book-library.edgeone.app/', s: 'Live', note: 'Kitabein: live count library site par (13 Dec 2026 ko 1,320). Roz 50-100 add hoti hain. Backup copy: zama-shia-book-library.vercel.app' },
+  { n: 'Husaini Library', u: 'https://zama-shai-book-library.edgeone.app/', s: 'Live', note: 'Kitabein: live count library site par (roz badhta hai). Roz 50-100 add hoti hain. Backup copy: zama-shia-book-library.vercel.app' },
   { n: 'Ahkam Seekho', u: 'https://www.instagram.com/ahkamseekho/', s: 'Live', note: 'Instagram + YouTube + Facebook - roz 3 upload' },
   { n: 'Islam Ki Tareekh', u: 'https://www.youtube.com/', s: 'Pending', note: 'YouTube channel - pehla video banana hai' },
   { n: 'Street Empire', u: 'https://zamacity.itch.io/', s: 'Live', note: 'Godot game - har update itch.io per' },
@@ -1055,7 +1055,7 @@ reg('brief', 'Daily brief', 'Managing work', 'system', 'Aaj ka poora kaam ek jag
   });
   reg('buildlog', 'Game build changelog', 'Managing work', 'software', 'Build ke baad kya badla - changelog aur post dono ban jayenge.', box2 => {
     box2.appendChild(h('h2', '', 'Game build changelog'));
-    const ver = inp('Version - jaise v0.1.210');
+    const ver = inp('Version - jaise 1.2.3');
     const kind = sel(['Sab', 'Sirf fix', 'Sirf naya']);
     const t = ta('Ek line me ek change\nJoystick ulta chal raha tha - fix\nNaya bike model add kiya', 8);
     const r1 = h('div', 'row'); r1.appendChild(field('Version', ver)); r1.appendChild(field('Kya dikhana hai', kind));
@@ -1648,7 +1648,7 @@ function renderDash(app, projectsOnly) {
     app.appendChild(h('p', 'muted', 'Projects ' + items.length + ' me se ' + live + ' live: ' + (liveNames.length ? liveNames.join(', ') : 'koi nahi') + '. ' + pending + ' pending, ' + broken + ' broken.'));
     app.appendChild(h('p', 'muted', 'Tools ' + toolTotal().toLocaleString('en-IN') + ' - wahi ginti jo Automate tab par hai.'));
     if (noLink.length) app.appendChild(h('p', 'muted', 'Link nahi hai: ' + noLink.join(', ') + ' - inka "Live" tumhare apne status par hai, site khud jaanch nahi kar sakti.'));
-    if (!brief.length) app.appendChild(h('p', 'muted', 'Aaj baaki "\u2014" hai kyunki koi plan set nahi hai - Upload planner ya Exam plan banao, phir yahan ginti aayegi.'));
+    if (!brief.length) app.appendChild(h('p', 'muted', 'Aaj ka plan set nahi hai - Upload planner ya Exam plan banao, phir yahan aaj ka baaki kaam dikhega.'));
     else app.appendChild(h('p', 'muted', 'Baaki kaam ' + todo + ': ' + brief.map(b => b.k + ' - ' + b.v).join(' | ')));
   }
   app.appendChild(st);
