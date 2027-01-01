@@ -2,7 +2,7 @@
 function seedLog() {
   save('tools', TOOLS.length);
   if (store('log', null)) return;
-  addLog('Zama OS live hua - GitHub Pages per');
+  addLog('Zama Tools live hua - GitHub Pages per');
   addLog('Batch 1 ke 10 tools add hue');
   addLog('Dashboard me projects daale gaye');
 }
@@ -406,7 +406,7 @@ function renderSites(app) {
 function renderLog(app) {
   app.appendChild(h('h1', '', 'Log'));
   app.appendChild(h('p', 'sub', 'Kya badla aur kab - sab apne aap likha jata hai.'));
-  app.appendChild(h('p', 'muted', 'Dhyan do: ye log sirf isi browser me save hota hai. Zama OS ke paas apna server nahi hai, isliye doosre phone ya browser me ye list khaali milegi.'));
+  app.appendChild(h('p', 'muted', 'Dhyan do: ye log sirf isi browser me save hota hai. Zama Tools ke paas apna server nahi hai, isliye doosre phone ya browser me ye list khaali milegi.'));
   const l = store('log', []);
   if (!l.length) { app.appendChild(h('div', 'empty', 'Abhi kuch nahi hua.')); return; }
   const box2 = h('div', 'box');

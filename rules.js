@@ -3,7 +3,7 @@
 const RULES = [
   { n: 'Pehle sabooot, phir baat', d: 'Koi cheez "ho gaya" tabhi likhega jab uska sabooot ho. Dashboard par har raay ke neeche "evidence: N sources" dikhta hai. Sabooot na ho to seedha likhega "report nahi hai" - khud se kahani nahi banayega.' },
   { n: 'Raay alag, kaam alag', d: 'Raay deta hai, kaam khud nahi karta. Publish, delete, payment ya kisi ka account badalne ka koi button hi nahi hai. Aisa kaam aapke haath me rehta hai - woh aap dabate ho.' },
-  { n: 'Paisa aur account - pehle poochho', d: 'Kharcha, kharidari, booking, billing ya account change ka rasta Zama OS ke andar band hai. Wahan sirf checklist milti hai: kya-kya chahiye. Aage aap karte ho.' },
+  { n: 'Paisa aur account - pehle poochho', d: 'Kharcha, kharidari, booking, billing ya account change ka rasta Zama Tools ke andar band hai. Wahan sirf checklist milti hai: kya-kya chahiye. Aage aap karte ho.' },
   { n: 'Jo browser me hai, wahi sach', d: 'Note aur status isi browser me save hote hain. Doosre phone par apne aap nahi jate - page par yahi likha hai. Isliye "save ho gaya" ka matlab yahi hai, sync nahi.' },
   { n: 'Chhota kaam pehle', d: 'Dashboard "Aaj baaki" gin kar dikhata hai, aur Brain "Pehle: Upload" jaisa ek pehla kadam deta hai. Poori list nahi - ek kaam, jo aaj ho sakta hai.' },
   { n: 'Rule aur AI ka farq likha jayega', d: 'Har jawab batata hai kis cheez se aaya: "provider: local-rules" (aapke data par rule) ya koi model. Model juda nahi hai to likha hai "AI provider not connected". Rules ko AI nahi kahega.' },
@@ -12,12 +12,12 @@ const RULES = [
   { n: 'Purana kaam naya nahi ginega', d: 'Ek hi kaam do naam se aaye to dono nahi gine jayenge. Har cheez ka ek number, aur jo pehle se live hai use "legacy" likha jayega - 1,000 ke count me nahi.' },
   { n: 'Jo bhi ho, log me likho', d: 'Har save, status badalna aur site check Log me likha jata hai. Isliye "kab kya hua" poochhna nahi padta - Log khol lo.' },
   { n: 'Aapka data aapke paas', d: 'Aapka code, notes ya chat kisi AI provider ko nahi jata. Model jodna ho to pehle aapse poochha jayega, aur tab bhi sirf jitna zaroori hai.' },
-  { n: 'Samajh na aaye to poochho', d: 'Zama OS guess nahi karega. Jo cheez uske paas nahi hai (jaise kisi project ka link), woh "nahi pata" likhega aur aapse poochhega.' }
+  { n: 'Samajh na aaye to poochho', d: 'Zama Tools guess nahi karega. Jo cheez uske paas nahi hai (jaise kisi project ka link), woh "nahi pata" likhega aur aapse poochhega.' }
 ];
 function renderRules(app) {
   const back = h('a', 'back', '\u2190 Dashboard'); back.href = '#/'; app.appendChild(back);
-  app.appendChild(h('h1', '', 'Zama OS ke rules'));
-  app.appendChild(h('div', 'muted', 'Ye rulebook batata hai Zama OS kaise kaam karta hai. Ye koi naya haq nahi deta - na paisa, na publish, na kisi ka account.'));
+  app.appendChild(h('h1', '', 'Zama Tools ke rules'));
+  app.appendChild(h('div', 'muted', 'Ye rulebook batata hai Zama Tools kaise kaam karta hai. Ye koi naya haq nahi deta - na paisa, na publish, na kisi ka account.'));
   const b = h('div', 'box');
   b.appendChild(h('b', '', 'Ek line me:'));
   b.appendChild(h('div', 'muted', 'Sabooot pehle, phir raay. Kaam aap karte ho. Jo hua, Log me likha jata hai.'));

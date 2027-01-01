@@ -16,8 +16,8 @@ function download(blob, name) {
 }
 function copyBtn(text, label) { const b = h('button', 'btn ghost sm', label || 'Copy'); b.type = 'button'; b.onclick = () => copy(text, b); return b; }
 function field(label, node) { const w = h('label', 'field'); w.appendChild(h('span', 'lbl', label)); w.appendChild(node); return w; }
-function ta(ph, rows) { const t = h('textarea'); t.placeholder = ph || ''; if (rows) t.rows = rows; return t; }
-function inp(ph, type) { const i = h('input'); i.type = type || 'text'; i.placeholder = ph || ''; return i; }
+function ta(ph, rows) { const t = h('textarea'); t.placeholder = ph || ''; if (rows) t.rows = rows; t.setAttribute('aria-label', ph || 'Text'); return t; }
+function inp(ph, type) { const i = h('input'); i.type = type || 'text'; i.placeholder = ph || ''; i.setAttribute('aria-label', ph || 'Text'); return i; }
 function sel(opts) { const s = document.createElement('select'); opts.forEach(o => { const op = h('option', '', o); op.value = o; s.appendChild(op); }); return s; }
 function box(title, text, extra) {
   const b = h('div', 'box'); const hd = h('div', 'hd'); hd.appendChild(h('b', '', title));
