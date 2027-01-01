@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log demo - Zama Tools</title>
+<meta name="robots" content="noindex">
+<style>body{margin:0;background:#081712;color:#eef5f1;font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
+h1{font-size:20px}a{color:#e8c06a}button{margin:6px 6px 6px 0;padding:11px 14px;border-radius:10px;border:1px solid #1f4536;background:#0f2a21;color:#eef5f1;font:inherit}
+pre{background:#0a1f18;border:1px solid #1f4536;border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}</style>
+</head><body>
+<h1>Log module - demo</h1>
+<p>Neeche wale button jaan-boojh kar error paida karte hain. Phir neeche baayen kone me <b>Log</b> dabao - poori report clipboard par chali jayegi.</p>
+<button id="boom">Jaan-boojh kar error</button>
+<button id="reject">Promise reject</button>
+<button id="badfetch">Tooti hui fetch</button>
+<button id="show">Report dekho</button>
+<pre id="out">(yahan report dikhegi)</pre>
+<p><a href="./">Zama Tools</a></p>
+<script src="zama-log.js" data-app="Zama Tools (log demo)" data-version="1.0.0" data-always="1" data-endpoint=""></script>
+<script>
+document.getElementById('boom').addEventListener('click', function(){
+  ZamaLog.action('Jaan-boojh kar error button dabaya');
+  setTimeout(function(){ null.boom(); }, 50);
+});
+document.getElementById('reject').addEventListener('click', function(){
+  ZamaLog.action('Promise reject button dabaya');
+  Promise.reject(new Error('jaan-boojh kar reject'));
+});
+document.getElementById('badfetch').addEventListener('click', function(){
+  ZamaLog.action('Tooti hui fetch button dabaya');
+  fetch('https://mohammadzama111.github.io/zama-tools/aisa-kuch-nahi-hai.json');
+});
+document.getElementById('show').addEventListener('click', function(){
+  document.getElementById('out').textContent = ZamaLog.report();
+});
+</script>
+</body></html>
