@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password leak check - Zama Tools</title>
+<meta name="description" content="Password leak check: dekho tumhara password kabhi leak hua ya nahi, aur kitni baar. Password device se bahar nahi jata - sirf SHA-1 hash ke pehle 5 akshar bheje jate hain.">
+<link rel="canonical" href="https://mohammadzama111.github.io/zama-tools/leak.html">
+<meta name="theme-color" content="#081712">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#081712;--card:#0f2a21;--line:#1f4536;--gold:#e8c06a;--text:#eef5f1;--dim:#95ada2;--bad:#f0908f;--ok:#6fdc9b;--warn:#f0c27a}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--gold);text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px 11px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:19px;letter-spacing:2.6px;margin:0}
+.brand i{color:var(--gold);font-style:normal}
+.tag{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:4px 9px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:16px 15px 46px}
+h2{font-size:20px;margin:6px 0 8px}
+p.lead{color:var(--dim);font-size:14px;margin:0 0 16px}
+.card{background:linear-gradient(160deg,var(--card),#0b211a);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+label{display:block;font-size:12.5px;color:var(--dim);margin:0 0 6px}
+input[type=password],input[type=text]{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1f18;color:var(--text);font:16px/1.4 inherit}
+button{margin-top:12px;width:100%;padding:13px;border-radius:12px;border:0;background:var(--gold);color:#12241c;font-weight:800;font-size:15px}
+button.ghost{background:none;border:1px solid var(--line);color:var(--gold);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px;color:var(--dim)}
+.bar{height:8px;border-radius:99px;background:#123;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--bad);transition:width .25s}
+.hidden{display:none}
+.res{font-size:14.5px;margin-top:12px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0a1f18}
+.res.bad{border-color:#77393a}
+.res.ok{border-color:#2c6b4a}
+.res.warn{border-color:#77582a}
+ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#d7e6df}
+li{margin:3px 0}
+.note{font-size:12.5px;color:var(--dim);margin-top:12px}
+footer{max-width:640px;margin:0 auto;padding:0 15px 40px;font-size:12.5px;color:var(--dim)}
+footer a{margin-right:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand">ZAMA <i>TOOLS</i></h1>
+  <span class="tag">Password</span>
+</header>
+<main>
+  <h2>Password leak check</h2>
+  <p class="lead">Dekho tumhara password kabhi kisi leak me aaya hai ya nahi - aur kitni baar. Password tumhare device se bahar nahi jata: browser usi jagah uska SHA-1 hash banata hai aur sirf pehle 5 akshar Have I Been Pwned ko bhejta hai. Poora password na network par jata hai, na kahin save hota hai.</p>
+
+  <div class="card">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Password jo check karna hai">
+    <div class="row"><span id="lenInfo">0 akshar</span><span style="flex:1"></span><button class="ghost" id="toggle" type="button" style="width:auto;margin:0;padding:6px 10px;font-size:12px">Dikhao</button></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <button id="check" type="button">Leak check karo</button>
+    <div id="out" class="hidden" role="status" aria-live="polite"></div>
+    <p class="note">Strength check poora local hai (koi internet nahi). Leak check me sirf 5 akshar ka hash prefix jata hai - isse pata nahi chalta ki kaunsa password hai.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 6px">Naya mazboot password banao</h2>
+    <label for="glen">Lambai: <span id="glenVal">16</span> akshar</label>
+    <input id="glen" type="range" min="12" max="32" value="16" step="1" style="width:100%" aria-label="Password ki lambai">
+    <div class="row" style="flex-wrap:wrap;gap:14px">
+      <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:13px"><input type="checkbox" id="gU" checked> A-Z</label>
+      <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:13px"><input type="checkbox" id="gL" checked> a-z</label>
+      <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:13px"><input type="checkbox" id="gD" checked> 0-9</label>
+      <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:13px"><input type="checkbox" id="gS" checked> !@#$</label>
+    </div>
+    <button id="gen" type="button">Naya password banao</button>
+    <div id="genOut" class="hidden" role="status" aria-live="polite"></div>
+    <p class="note">Ye generator tumhare device par hi chalta hai (crypto.getRandomValues). Koi network call nahi, koi save nahi - page band karte hi password chala jata hai.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 6px">Ye kaise kaam karta hai</h2>
+    <ul>
+      <li>Browser SHA-1 hash banata hai (jaise <code>5BAA6...</code>).</li>
+      <li>Sirf pehle 5 akshar (<code>5BAA6</code>) api.pwnedpasswords.com par jaate hain.</li>
+      <li>API us prefix wale hazaaron hash bhejta hai - unme se tumhara poora hash local compare hota hai.</li>
+      <li>Jo count milta hai, wo batata hai ye password kitni baar leak hui listings me mila.</li>
+      <li>Email breach check abhi nahi hai - uske liye paid API key chahiye, aur ye site free-only hai.</li>
+    </ul>
+  </div>
+</main>
+<footer>
+  <a href="./">Zama Tools</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+  <div style="margin-top:8px">Zama Tools - free tools by Mohammad Zama</div>
+</footer>
+
+<script>
+(function(){
+  var pw = document.getElementById('pw');
+  var out = document.getElementById('out');
+  var bar = document.getElementById('barFill');
+  var lenInfo = document.getElementById('lenInfo');
+  var btn = document.getElementById('check');
+  var toggle = document.getElementById('toggle');
+
+  var COMMON = ['password','123456','12345678','qwerty','abc123','111111','iloveyou','admin','welcome','monkey','dragon','letmein','football','master','sunshine','princess','123456789','12345','1234567','1234567890','zama','india','pakistan','allah','mohammad','786786'];
+
+  function strength(p){
+    var score = 0, tips = [];
+    if (p.length >= 8) score++; else tips.push('kam se kam 8 akshar rakho');
+    if (p.length >= 12) score++;
+    if (p.length >= 16) score++;
+    if (/[a-z]/.test(p)) score++; else tips.push('chhote akshar (a-z) daalo');
+    if (/[A-Z]/.test(p)) score++; else tips.push('bade akshar (A-Z) daalo');
+    if (/[0-9]/.test(p)) score++; else tips.push('koi ank (0-9) daalo');
+    if (/[^A-Za-z0-9]/.test(p)) score++; else tips.push('koi symbol (!@#$) daalo');
+    var low = p.toLowerCase();
+    if (COMMON.indexOf(low) !== -1) { score = 0; tips.unshift('ye sabse aam password hai - turant badlo'); }
+    if (/^(.)\1+$/.test(p)) { score = 0; tips.unshift('ek hi akshar dohraya gaya hai'); }
+    if (/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef)/i.test(p)) { score = Math.max(0, score - 2); tips.push('seedhi line (1234, abcd) hatao'); }
+    var pct = Math.min(100, Math.round(score / 7 * 100));
+    var label = score <= 2 ? 'kamzor' : (score <= 4 ? 'theek' : (score <= 5 ? 'achha' : 'mazboot'));
+    return {score: score, pct: pct, label: label, tips: tips};
+  }
+
+  function paint(){
+    var p = pw.value;
+    lenInfo.textContent = p.length + ' akshar';
+    var s = strength(p);
+    bar.style.width = s.pct + '%';
+    bar.style.background = s.pct < 45 ? 'var(--bad)' : (s.pct < 75 ? 'var(--warn)' : 'var(--ok)');
+    return s;
+  }
+
+  function sha1Hex(str){
+    var enc = new TextEncoder().encode(str);
+    return crypto.subtle.digest('SHA-1', enc).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('00' + b.toString(16)).slice(-2); }).join('').toUpperCase();
+    });
+  }
+
+
+  // ---- strong password generator (poora local) ----
+  var glen = document.getElementById('glen'), glenVal = document.getElementById('glenVal');
+  var gU = document.getElementById('gU'), gL = document.getElementById('gL'), gD = document.getElementById('gD'), gS = document.getElementById('gS');
+  var gen = document.getElementById('gen'), genOut = document.getElementById('genOut');
+  glen.addEventListener('input', function(){ glenVal.textContent = glen.value; });
+  function pick(set){ var a = new Uint32Array(1); crypto.getRandomValues(a); return set[a[0] % set.length]; }
+  function shuffle(arr){ for (var i = arr.length - 1; i > 0; i--) { var a = new Uint32Array(1); crypto.getRandomValues(a); var j = a[0] % (i + 1); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+  gen.addEventListener('click', function(){
+    var sets = [];
+    if (gU.checked) sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
+    if (gL.checked) sets.push('abcdefghijkmnopqrstuvwxyz');
+    if (gD.checked) sets.push('23456789');
+    if (gS.checked) sets.push('!@#$%^&*-_=+?');
+    if (!sets.length) { genOut.className = 'res warn'; genOut.classList.remove('hidden'); genOut.textContent = 'Kam se kam ek option chuno.'; return; }
+    var n = parseInt(glen.value, 10) || 16;
+    var chars = [];
+    sets.forEach(function(set){ chars.push(pick(set)); });
+    var all = sets.join('');
+    while (chars.length < n) chars.push(pick(all));
+    var pwOut = shuffle(chars).join('');
+    var st = strength(pwOut);
+    genOut.classList.remove('hidden');
+    genOut.className = 'res ok';
+    genOut.innerHTML = '<div style="font-family:ui-monospace,monospace;font-size:17px;word-break:break-all;user-select:all">' + pwOut.replace(/[&<>]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]; }) + '</div>' +
+      '<div style="margin-top:8px;color:var(--dim)">Strength: ' + st.label + ' (' + st.pct + '%) - lambai ' + pwOut.length + '</div>' +
+      '<button class="ghost" id="copyGen" type="button" style="margin-top:10px">Copy karo</button>';
+    var cp = document.getElementById('copyGen');
+    cp.addEventListener('click', function(){
+      navigator.clipboard.writeText(pwOut).then(function(){ cp.textContent = 'Copy ho gaya'; setTimeout(function(){ cp.textContent = 'Copy karo'; }, 1500); })
+        .catch(function(){ cp.textContent = 'Copy nahi hua - haath se chuno'; });
+    });
+  });
+
+  pw.addEventListener('input', paint);
+  toggle.addEventListener('click', function(){
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Chhupao' : 'Dikhao';
+  });
+
+  btn.addEventListener('click', function(){
+    var p = pw.value;
+    out.classList.remove('hidden','bad','ok','warn');
+    if (!p) { out.className = 'res warn'; out.textContent = 'Pehle password likho.'; return; }
+    var s = paint();
+    var head = '<b>Strength: ' + s.label + '</b> (' + s.pct + '%)';
+    var tips = s.tips.length ? '<ul>' + s.tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>' : '';
+    out.className = 'res';
+    out.innerHTML = head + tips + '<div style="margin-top:10px;color:var(--dim)">Leak check chal raha hai...</div>';
+
+    if (!(window.crypto && crypto.subtle)) {
+      out.innerHTML = head + tips + '<div style="margin-top:10px">Is browser me crypto nahi hai - leak check nahi ho sakta. Strength upar dekh lo.</div>';
+      return;
+    }
+
+    sha1Hex(p).then(function(h){
+      var prefix = h.slice(0,5), suffix = h.slice(5);
+      return fetch('https://api.pwnedpasswords.com/range/' + prefix, {headers: {'Add-Padding': 'true'}})
+        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function(txt){
+          var count = 0;
+          txt.split('\n').forEach(function(line){
+            var parts = line.trim().split(':');
+            if (parts[0] === suffix) count = parseInt(parts[1], 10) || 0;
+          });
+          if (count > 0) {
+            out.className = 'res bad';
+            out.innerHTML = head + tips + '<div style="margin-top:10px"><b>Ye password ' + count.toLocaleString('en-IN') + ' baar leak hui listings me mila hai.</b> Ise turant badlo - aur jahan bhi yahi password hai, wahan bhi.</div>';
+          } else {
+            out.className = 'res ok';
+            out.innerHTML = head + tips + '<div style="margin-top:10px"><b>Ye password kisi known leak me nahi mila.</b> Phir bhi har site par alag password rakho aur 2-step login on rakho.</div>';
+          }
+        });
+    }).catch(function(e){
+      out.className = 'res warn';
+      out.innerHTML = head + tips + '<div style="margin-top:10px">Leak check nahi ho paya (' + e.message + '). Internet ya browser block kar raha hoga. Strength upar dekh lo.</div>';
+    });
+  });
+})();
+</script>
+</body>
+</html>
