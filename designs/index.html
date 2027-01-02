@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zama Designs — thumbnails, reels, posters for your brand</title>
+<meta name="description" content="Zama Designs makes scroll-stopping thumbnails, Instagram reels, posters, menus and invitation cards. DM on Instagram for a quote.">
+<meta property="og:title" content="Zama Designs — design that makes people stop scrolling">
+<meta property="og:description" content="Thumbnails, reels, posters, menus and invitation cards. Fast turnaround, DM to start.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohammadzama111.github.io/zama-tools/designs/">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="canonical" href="https://mohammadzama111.github.io/zama-tools/designs/">
+<!-- Visual effects adapted from Magic UI (magicui.design, MIT) - dot-pattern, animated-gradient-text, marquee, meteors -->
+<style>
+  :root{
+    --bg:#0b0b0f; --bg2:#111118; --card:#14141d; --line:#26263a;
+    --text:#f4f2ee; --dim:#a09fb0; --gold:#e8c06a; --violet:#9c40ff; --amber:#ffaa40;
+    --r:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+  body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  a{color:inherit}
+
+  /* ---- dot pattern (Magic UI dot-pattern) ---- */
+  .dots{position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:radial-gradient(circle, #4b4b66 1px, transparent 1px);
+    background-size:22px 22px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);}
+
+  header{position:relative;overflow:hidden;padding:22px 0 60px}
+  .bar{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+  .logo{font-weight:800;letter-spacing:.16em;font-size:13px;color:var(--text)}
+  .logo i{color:var(--gold);font-style:normal}
+  .dm{margin-left:auto;font-size:13px;font-weight:600;color:#0b0b0f;background:var(--gold);
+    padding:10px 16px;border-radius:999px;text-decoration:none;white-space:nowrap}
+
+  /* ---- meteors (Magic UI meteors) ---- */
+  .meteor{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;
+    box-shadow:0 0 6px 1px rgba(255,255,255,.5);animation:meteor 6s linear infinite;pointer-events:none}
+  .meteor::after{content:"";position:absolute;top:50%;transform:translateY(-50%);width:80px;height:1px;
+    background:linear-gradient(90deg,#fff,transparent)}
+  @keyframes meteor{0%{transform:rotate(215deg) translateX(0);opacity:1}
+    70%{opacity:1}100%{transform:rotate(215deg) translateX(-560px);opacity:0}}
+  .m1{top:8%;left:78%;animation-delay:0s}
+  .m2{top:24%;left:92%;animation-delay:1.6s}
+  .m3{top:44%;left:64%;animation-delay:3.1s}
+  .m4{top:14%;left:38%;animation-delay:4.4s}
+
+  .hero{position:relative;z-index:2;padding-top:44px;max-width:760px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+  .kicker b{width:6px;height:6px;border-radius:50%;background:#6fdc9b;display:inline-block}
+  h1{font-size:clamp(32px,8vw,56px);line-height:1.06;letter-spacing:-.02em;margin:20px 0 0;font-weight:800}
+  /* ---- animated gradient text (Magic UI animated-gradient-text) ---- */
+  .grad{background:linear-gradient(90deg,var(--amber),var(--violet),var(--amber));
+    background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:gradient 8s linear infinite}
+  @keyframes gradient{to{background-position:300% 0}}
+  @media (prefers-reduced-motion: reduce){.grad,.meteor{animation:none}}
+  .sub{color:var(--dim);font-size:17px;margin:18px 0 0;max-width:560px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;
+    border-radius:14px;font-weight:700;text-decoration:none;font-size:15px}
+  .btn-primary{background:var(--gold);color:#0b0b0f}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:var(--card)}
+  .note{font-size:13px;color:#a9a8bb;margin-top:14px}
+
+  /* ---- marquee (Magic UI marquee) ---- */
+  .strip{position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:var(--bg2);overflow:hidden;padding:14px 0}
+  .strip-track{display:flex;width:max-content;gap:var(--gap,44px);animation:marquee 26s linear infinite}
+  .strip:hover .strip-track{animation-play-state:paused}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(calc(-100% - var(--gap,44px)))}}
+  .strip span{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#8b8a9e;white-space:nowrap}
+  .strip span b{color:var(--gold);font-weight:600}
+
+  section{padding:64px 0}
+  h2{font-size:clamp(24px,5vw,34px);letter-spacing:-.01em;margin:0 0 10px}
+  .lead{color:var(--dim);margin:0 0 32px;max-width:560px}
+  .grid{display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .card .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:12px}
+
+  .steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:720px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .step b{flex:none;width:28px;height:28px;border-radius:50%;background:#1d1d2b;color:var(--gold);
+    display:grid;place-items:center;font-size:13px}
+  .step p{margin:0;font-size:14.5px;color:var(--dim)}
+  .step p strong{color:var(--text);display:block;font-size:15px;margin-bottom:2px}
+
+  .final{text-align:center;background:linear-gradient(180deg,#12121b,#0b0b0f);border-top:1px solid var(--line)}
+  .final h2{margin-bottom:8px}
+  .final .btn{margin-top:22px}
+  footer{border-top:1px solid var(--line);padding:26px 0;color:#a3a2b5;font-size:13px}
+  footer a{color:#c8c7d6}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <div class="dots"></div>
+  <i class="meteor m1"></i><i class="meteor m2"></i><i class="meteor m3"></i><i class="meteor m4"></i>
+  <div class="wrap">
+    <div class="bar">
+      <div class="logo">ZAMA <i>DESIGNS</i></div>
+      <a class="dm" href="https://www.truelancer.com/freelancer/sayyedzama" rel="noopener">Hire me</a>
+    </div>
+    <div class="hero">
+      <span class="kicker"><b></b> Open for new work</span>
+      <h1>Design that makes<br>people <span class="grad">stop scrolling</span>.</h1>
+      <p class="sub">Thumbnails, reels, posters, menus and invitation cards — made for small businesses and creators who need to look bigger than they are.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://www.truelancer.com/freelancer/sayyedzama" rel="noopener">Hire me on Truelancer</a>
+        <a class="btn btn-ghost" href="https://ig.me/m/zama.designs.studio">DM on Instagram</a>
+      </div>
+      <p class="note">Order on Truelancer, or DM on Instagram · Same-day drafts on most orders · Revisions included · Files in the size you need</p>
+    </div>
+  </div>
+</header>
+
+<div class="strip" aria-hidden="true">
+  <div class="strip-track">
+    <span>Thumbnails <b>·</b></span><span>Instagram reels <b>·</b></span><span>Posters <b>·</b></span>
+    <span>Restaurant menus <b>·</b></span><span>Invitation cards <b>·</b></span><span>Video editing <b>·</b></span>
+    <span>Thumbnails <b>·</b></span><span>Instagram reels <b>·</b></span><span>Posters <b>·</b></span>
+    <span>Restaurant menus <b>·</b></span><span>Invitation cards <b>·</b></span><span>Video editing <b>·</b></span>
+  </div>
+</div>
+
+<section id="work">
+  <div class="wrap">
+    <h2>What I make</h2>
+    <p class="lead">Every piece is built for one job: get the click, the call, or the order.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">YouTube</span><h3>Thumbnails</h3><p>Big readable text, one clear face, colours that survive a crowded feed.</p></div>
+      <div class="card"><span class="tag">Instagram</span><h3>Reels &amp; edits</h3><p>Cut, captions, music and a hook in the first two seconds.</p></div>
+      <div class="card"><span class="tag">Print &amp; events</span><h3>Posters &amp; cards</h3><p>Majlis posters, nikah and wedding cards, menus, offer boards.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead">Order on Truelancer or send a DM — either way we start the same day.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><p><strong>Send the details</strong>What it is for, the text you want, and any picture you already have.</p></div>
+      <div class="step"><b>2</b><p><strong>First draft</strong>You get a draft to look at, and we change what you don't like.</p></div>
+      <div class="step"><b>3</b><p><strong>Final files</strong>Ready to post or print, in the size the platform needs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Have something to make?</h2>
+    <p class="lead" style="margin-inline:auto">Tell me what you need and you will get a price and a delivery time. Order on Truelancer or message on Instagram - both work.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn btn-primary" href="https://www.truelancer.com/freelancer/sayyedzama" rel="noopener">Hire me on Truelancer</a>
+      <a class="btn btn-ghost" href="https://ig.me/m/zama.designs.studio">Message on Instagram</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Zama Designs · design &amp; video editing · <a href="https://www.instagram.com/zama.designs.studio/">Instagram</a> · <a href="https://www.threads.com/@zamadesigns.studio">Threads</a>
+  </div>
+</footer>
+
+<script src="../zama-log.js" data-app="Zama Tools" data-version="2027.01.02" data-endpoint="https://zama-log.mohammadzama000.workers.dev/log"></script>
+</body>
+</html>
